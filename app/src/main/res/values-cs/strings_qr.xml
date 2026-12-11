@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Czech texts of the QR app (used when the phone is set to Czech). -->
+<resources>
+    <string name="mode_scan">Skenovat</string>
+    <string name="mode_create">Vytvořit</string>
+
+    <string name="scan_hint">Namiřte fotoaparát na QR kód</string>
+    <string name="scan_result_title">Naskenovaný text</string>
+    <string name="camera_preview_description">Náhled fotoaparátu</string>
+    <string name="camera_permission_text">Pro skenování QR kódů potřebuje aplikace přístup k fotoaparátu.</string>
+    <string name="camera_permission_button">Povolit fotoaparát</string>
+    <string name="camera_permission_settings">Otevřít nastavení</string>
+    <string name="no_camera_text">Toto zařízení nemá fotoaparát. QR kód můžete načíst z obrázku.</string>
+
+    <string name="action_copy">Kopírovat</string>
+    <string name="action_open">Otevřít</string>
+    <string name="action_share">Sdílet</string>
+    <string name="action_scan_again">Znovu</string>
+    <string name="action_save">Uložit</string>
+    <string name="action_torch">Svítilna</string>
+    <string name="action_from_image">Skenovat z obrázku</string>
+
+    <string name="create_input_hint">Text nebo odkaz</string>
+    <string name="create_placeholder">Vyplňte údaje a QR kód se vytvoří automaticky</string>
+    <string name="qr_image_description">Vytvořený QR kód</string>
+    <string name="qr_file_name">qr-kod.png</string>
+    <string name="share_chooser_title">Sdílet přes</string>
+
+    <string name="toast_copied">Zkopírováno do schránky</string>
+    <string name="toast_saved">QR kód je uložený</string>
+    <string name="error_too_long">Text je pro QR kód příliš dlouhý.</string>
+    <string name="error_no_qr_in_image">Na obrázku se nepodařilo najít QR kód.</string>
+    <string name="error_image_load">Obrázek se nepodařilo načíst.</string>
+    <string name="error_save">QR kód se nepodařilo uložit.</string>
+    <string name="error_no_app">Žádná aplikace to neumí otevřít.</string>
+
+    <!-- Typy QR kódů (část Vytvořit). Hledání najde i slova z QrTypes.java, česky i anglicky. -->
+    <string name="qr_type_hint">Typ QR kódu</string>
+    <string name="qr_type_search_helper">Klepněte a vyberte, nebo pište a hledejte (např. wifi, kontakt, platba)</string>
+    <string name="qr_content_label">Obsah QR kódu</string>
+    <string name="type_text">Text</string>
+    <string name="type_url">Odkaz na web</string>
+    <string name="type_wifi">Wi-Fi síť</string>
+    <string name="type_vcard">Kontakt (vCard)</string>
+    <string name="type_mecard">Kontakt, kompaktní (MeCard)</string>
+    <string name="type_phone">Telefonní hovor</string>
+    <string name="type_sms">SMS zpráva</string>
+    <string name="type_email">E-mail</string>
+    <string name="type_geo">Poloha (GPS)</string>
+    <string name="type_event">Událost v kalendáři</string>
+    <string name="type_whatsapp">Chat na WhatsAppu</string>
+    <string name="type_telegram">Telegram</string>
+    <string name="type_instagram">Profil na Instagramu</string>
+    <string name="type_facebook">Stránka na Facebooku</string>
+    <string name="type_x">Profil na X (Twitter)</string>
+    <string name="type_youtube">Kanál na YouTube</string>
+    <string name="type_tiktok">Profil na TikToku</string>
+    <string name="type_linkedin">Profil na LinkedInu</string>
+    <string name="type_paypal">Platba PayPal.Me</string>
+    <string name="type_play">Aplikace v Google Play</string>
+    <string name="type_spayd">QR Platba (česká bankovní platba)</string>
+    <string name="type_epc">Platba SEPA v eurech (EPC)</string>
+    <string name="type_bitcoin">Platba v bitcoinech</string>
+
+    <!-- Pole formuláře ("*" se přidá k povinným) -->
+    <string name="field_url">Webová adresa</string>
+    <string name="field_ssid">Název sítě (SSID)</string>
+    <string name="field_security">Zabezpečení</string>
+    <string name="field_wifi_password">Heslo</string>
+    <string name="field_hidden">Skrytá síť</string>
+    <string name="wifi_security_wpa">WPA / WPA2 / WPA3</string>
+    <string name="wifi_security_wep">WEP (zastaralé)</string>
+    <string name="wifi_security_none">Žádné (otevřená síť)</string>
+    <string name="field_first_name">Jméno</string>
+    <string name="field_last_name">Příjmení</string>
+    <string name="field_phone">Telefonní číslo</string>
+    <string name="field_email">E-mailová adresa</string>
+    <string name="field_org">Firma</string>
+    <string name="field_job_title">Pracovní pozice</string>
+    <string name="field_street">Ulice a číslo</string>
+    <string name="field_city">Město</string>
+    <string name="field_zip">PSČ</string>
+    <string name="field_country">Země</string>
+    <string name="field_website">Web</string>
+    <string name="field_note">Poznámka</string>
+    <string name="field_subject">Předmět</string>
+    <string name="field_message">Zpráva</string>
+    <string name="field_latitude">Zeměpisná šířka</string>
+    <string name="field_longitude">Zeměpisná délka</string>
+    <string name="field_title">Název</string>
+    <string name="field_start">Začátek</string>
+    <string name="field_end">Konec</string>
+    <string name="field_location">Místo</string>
+    <string name="field_description">Popis</string>
+    <string name="field_username">Uživatelské jméno nebo odkaz</string>
+    <string name="field_amount">Částka</string>
+    <string name="field_currency">Měna</string>
+    <string name="field_package">Název balíčku</string>
+    <string name="field_account">Číslo účtu nebo IBAN</string>
+    <string name="field_amount_czk">Částka v Kč</string>
+    <string name="field_vs">Variabilní symbol</string>
+    <string name="field_payment_message">Zpráva pro příjemce</string>
+    <string name="field_recipient">Jméno příjemce</string>
+    <string name="field_iban">IBAN</string>
+    <string name="field_bic">BIC / SWIFT (nepovinné)</string>
+    <string name="field_amount_eur">Částka v EUR</string>
+    <string name="field_btc_address">Bitcoinová adresa</string>
+    <string name="field_btc_amount">Částka v BTC</string>
+    <string name="field_label">Označení (jméno)</string>
+
+    <string name="helper_url">Například priklad.cz</string>
+    <string name="helper_phone">S předvolbou funguje všude, např. +420 777 123 456</string>
+    <string name="helper_phone_international">S předvolbou, např. +420 777 123 456</string>
+    <string name="helper_latitude">Desetinné stupně, např. 50,0875</string>
+    <string name="helper_longitude">Desetinné stupně, např. 14,4213</string>
+    <string name="helper_username">Například @jmeno, nebo vložte odkaz na profil</string>
+    <string name="helper_paypal">Vaše jméno PayPal.Me (písmena a číslice)</string>
+    <string name="helper_amount">Nepovinné, např. 250,50</string>
+    <string name="helper_currency">Nepovinné, 3 písmena, např. EUR</string>
+    <string name="helper_package">Z odkazu na Google Play: …details?id=com.example.app</string>
+    <string name="helper_account">Například 19-2000145399/0800 nebo CZ65 0800 0000 1920 0014 5399</string>
+
+    <string name="pick_date">Vyberte datum</string>
+    <string name="pick_time">Vyberte čas</string>
+    <string name="action_clear">Vymazat</string>
+    <string name="action_pick_date">Vybrat datum a čas</string>
+
+    <string name="error_invalid">Zkontrolujte tuto hodnotu</string>
+    <string name="error_number">Zadejte jen číslice (platné číslo)</string>
+    <string name="error_iban">Tento IBAN není platný</string>
+    <string name="error_account">Zadejte účet jako 19-2000145399/0800 nebo IBAN (zkontrolujte číslo)</string>
+    <string name="error_amount">Zadejte částku jako 250,50 (nejvýš 2 desetinná místa)</string>
+    <string name="error_latitude">Zeměpisná šířka musí být mezi -90 a 90</string>
+    <string name="error_longitude">Zeměpisná délka musí být mezi -180 a 180</string>
+    <string name="error_date">Vyberte datum a čas</string>
+    <string name="error_end_before_start">Konec je před začátkem</string>
+</resources>

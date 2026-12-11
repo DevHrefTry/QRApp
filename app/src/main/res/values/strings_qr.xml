@@ -22,7 +22,7 @@
     <string name="action_from_image">Scan from picture</string>
 
     <string name="create_input_hint">Text or link</string>
-    <string name="create_placeholder">Type some text and the QR code appears automatically</string>
+    <string name="create_placeholder">Fill in the fields and the QR code appears automatically</string>
     <string name="qr_image_description">Generated QR code</string>
     <string name="qr_file_name">qr-code.png</string>
     <string name="share_chooser_title">Share via</string>
@@ -34,4 +34,105 @@
     <string name="error_image_load">The picture could not be loaded.</string>
     <string name="error_save">The QR code could not be saved.</string>
     <string name="error_no_app">No app can open this.</string>
+
+    <!-- QR types (Create part). The search also finds the words in QrTypes.java, in English and Czech. -->
+    <string name="qr_type_hint">QR code type</string>
+    <string name="qr_type_search_helper">Tap to choose, or type to search (e.g. wifi, contact, payment)</string>
+    <string name="qr_content_label">Content of the QR code</string>
+    <string name="type_text">Text</string>
+    <string name="type_url">Website link</string>
+    <string name="type_wifi">Wi-Fi network</string>
+    <string name="type_vcard">Contact (vCard)</string>
+    <string name="type_mecard">Contact, compact (MeCard)</string>
+    <string name="type_phone">Phone call</string>
+    <string name="type_sms">SMS message</string>
+    <string name="type_email">E-mail</string>
+    <string name="type_geo">Location (GPS)</string>
+    <string name="type_event">Calendar event</string>
+    <string name="type_whatsapp">WhatsApp chat</string>
+    <string name="type_telegram">Telegram</string>
+    <string name="type_instagram">Instagram profile</string>
+    <string name="type_facebook">Facebook page</string>
+    <string name="type_x">X (Twitter) profile</string>
+    <string name="type_youtube">YouTube channel</string>
+    <string name="type_tiktok">TikTok profile</string>
+    <string name="type_linkedin">LinkedIn profile</string>
+    <string name="type_paypal">PayPal.Me payment</string>
+    <string name="type_play">App on Google Play</string>
+    <string name="type_spayd">QR Platba (Czech bank payment)</string>
+    <string name="type_epc">SEPA payment in euro (EPC)</string>
+    <string name="type_bitcoin">Bitcoin payment</string>
+
+    <!-- Fields of the QR form ("*" is added to required ones) -->
+    <string name="field_url">Web address</string>
+    <string name="field_ssid">Network name (SSID)</string>
+    <string name="field_security">Security</string>
+    <string name="field_wifi_password">Password</string>
+    <string name="field_hidden">Hidden network</string>
+    <string name="wifi_security_wpa">WPA / WPA2 / WPA3</string>
+    <string name="wifi_security_wep">WEP (old)</string>
+    <string name="wifi_security_none">None (open network)</string>
+    <string name="field_first_name">First name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_phone">Phone number</string>
+    <string name="field_email">E-mail address</string>
+    <string name="field_org">Company</string>
+    <string name="field_job_title">Job title</string>
+    <string name="field_street">Street and number</string>
+    <string name="field_city">City</string>
+    <string name="field_zip">Postal code</string>
+    <string name="field_country">Country</string>
+    <string name="field_website">Website</string>
+    <string name="field_note">Note</string>
+    <string name="field_subject">Subject</string>
+    <string name="field_message">Message</string>
+    <string name="field_latitude">Latitude</string>
+    <string name="field_longitude">Longitude</string>
+    <string name="field_title">Title</string>
+    <string name="field_start">Start</string>
+    <string name="field_end">End</string>
+    <string name="field_location">Place</string>
+    <string name="field_description">Description</string>
+    <string name="field_username">User name or link</string>
+    <string name="field_amount">Amount</string>
+    <string name="field_currency">Currency</string>
+    <string name="field_package">Package name</string>
+    <string name="field_account">Account number or IBAN</string>
+    <string name="field_amount_czk">Amount in CZK</string>
+    <string name="field_vs">Variable symbol</string>
+    <string name="field_payment_message">Message for the recipient</string>
+    <string name="field_recipient">Recipient name</string>
+    <string name="field_iban">IBAN</string>
+    <string name="field_bic">BIC / SWIFT (optional)</string>
+    <string name="field_amount_eur">Amount in EUR</string>
+    <string name="field_btc_address">Bitcoin address</string>
+    <string name="field_btc_amount">Amount in BTC</string>
+    <string name="field_label">Label (name)</string>
+
+    <string name="helper_url">For example example.com</string>
+    <string name="helper_phone">With country code works everywhere, e.g. +420 777 123 456</string>
+    <string name="helper_phone_international">With country code, e.g. +420 777 123 456</string>
+    <string name="helper_latitude">Decimal degrees, e.g. 50.0875</string>
+    <string name="helper_longitude">Decimal degrees, e.g. 14.4213</string>
+    <string name="helper_username">For example @name, or paste the profile link</string>
+    <string name="helper_paypal">Your PayPal.Me name (letters and numbers)</string>
+    <string name="helper_amount">Optional, e.g. 250.50</string>
+    <string name="helper_currency">Optional, 3 letters, e.g. EUR</string>
+    <string name="helper_package">From the Google Play link: …details?id=com.example.app</string>
+    <string name="helper_account">For example 19-2000145399/0800 or CZ65 0800 0000 1920 0014 5399</string>
+
+    <string name="pick_date">Select date</string>
+    <string name="pick_time">Select time</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_pick_date">Pick date and time</string>
+
+    <string name="error_invalid">Check this value</string>
+    <string name="error_number">Enter digits only (a valid number)</string>
+    <string name="error_iban">This IBAN is not valid</string>
+    <string name="error_account">Enter an account like 19-2000145399/0800 or an IBAN (check the number)</string>
+    <string name="error_amount">Enter an amount like 250.50 (max. 2 decimals)</string>
+    <string name="error_latitude">Latitude must be between -90 and 90</string>
+    <string name="error_longitude">Longitude must be between -180 and 180</string>
+    <string name="error_date">Pick a date and time</string>
+    <string name="error_end_before_start">The end is before the start</string>
 </resources>

@@ -3,8 +3,8 @@
 # min_api: 24
 # common_typos_disable
 # {"id":"com.android.tools.r8.mapping","version":"2.2"}
-# pg_map_id: 377a0e9f91e4898ff3353a9d4e44ee4eae093fd6f214a12c99a362c9c8fb998a
-# pg_map_hash: SHA-256 377a0e9f91e4898ff3353a9d4e44ee4eae093fd6f214a12c99a362c9c8fb998a
+# pg_map_id: 0c47911ae6267c3ad34f48676190daec963dee5bebc888d405ea25db35b118ac
+# pg_map_hash: SHA-256 0c47911ae6267c3ad34f48676190daec963dee5bebc888d405ea25db35b118ac
 android.app.AppComponentFactory -> android.app.AppComponentFactory:
 # {"id":"com.android.tools.r8.synthesized"}
     void <clinit>() -> <clinit>
@@ -700,48 +700,33 @@ androidx.activity.ComponentActivity$$ExternalSyntheticLambda8 -> sp:
     10:14:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
       # {"id":"com.android.tools.r8.synthesized"}
     15:17:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0:0 -> a
-    18:19:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462:462 -> a
-    18:19:void androidx.fragment.app.FragmentActivity.markFragmentsCreated():764 -> a
-    18:19:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():130 -> a
-    18:19:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    20:23:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> a
-    20:23:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462 -> a
-      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    20:23:void androidx.fragment.app.FragmentActivity.markFragmentsCreated():764 -> a
-    20:23:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():130 -> a
-    20:23:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    24:25:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> a
-    24:25:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462 -> a
-    24:25:void androidx.fragment.app.FragmentActivity.markFragmentsCreated():764 -> a
-    24:25:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():130 -> a
-    24:25:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    26:31:void androidx.fragment.app.FragmentActivity.markFragmentsCreated():764:764 -> a
-    26:31:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():130 -> a
-    26:31:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    32:38:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():131:131 -> a
-    32:38:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    39:44:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():132:132 -> a
-    39:44:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    45:48:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0:0 -> a
-    49:53:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):307:307 -> a
-    49:53:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    54:58:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308:308 -> a
-    54:58:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    59:69:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):248:248 -> a
-    59:69:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
-    59:69:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    70:74:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):246:246 -> a
-    70:74:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
-    70:74:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    75:88:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):250:250 -> a
-    75:88:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
-    75:88:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    89:100:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):251:251 -> a
-    89:100:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
-    89:100:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
-    101:114:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):252:252 -> a
-    101:114:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
-    101:114:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    18:27:void androidx.fragment.app.FragmentActivity.markFragmentsCreated():764:764 -> a
+    18:27:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():130 -> a
+    18:27:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    28:34:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():131:131 -> a
+    28:34:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    35:40:android.os.Bundle androidx.fragment.app.FragmentActivity.lambda$init$0():132:132 -> a
+    35:40:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    41:44:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0:0 -> a
+    45:49:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):307:307 -> a
+    45:49:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    50:54:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308:308 -> a
+    50:54:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    55:65:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):248:248 -> a
+    55:65:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
+    55:65:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    66:70:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):246:246 -> a
+    66:70:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
+    66:70:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    71:84:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):250:250 -> a
+    71:84:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
+    71:84:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    85:96:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):251:251 -> a
+    85:96:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
+    85:96:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
+    97:110:void androidx.activity.result.ActivityResultRegistry.onSaveInstanceState(android.os.Bundle):252:252 -> a
+    97:110:android.os.Bundle androidx.activity.ComponentActivity._init_$lambda$3(androidx.activity.ComponentActivity):308 -> a
+    97:110:android.os.Bundle ComponentActivity$$ExternalSyntheticLambda8.saveState():0 -> a
 androidx.activity.ComponentActivity$$ExternalSyntheticLambda9 -> tp:
 # {"id":"sourceFile","fileName":"D8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
@@ -5170,35 +5155,35 @@ androidx.appcompat.app.AppCompatActivity -> androidx.appcompat.app.c:
     10:12:void androidx.appcompat.app.AppCompatDelegateImpl.setTheme(int):817:817 -> setTheme
     10:12:void setTheme(int):147 -> setTheme
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    1:4:androidx.appcompat.app.AppCompatDelegate getDelegate():588:588 -> w
+    1:4:androidx.appcompat.app.AppCompatDelegate getDelegate():588:588 -> x
       # {"id":"com.android.tools.r8.residualsignature","signature":"()Lx4;"}
-    5:6:androidx.appcompat.app.AppCompatDelegate getDelegate():589:589 -> w
-    7:9:androidx.appcompat.app.AppCompatDelegate androidx.appcompat.app.AppCompatDelegate.create(android.app.Activity,androidx.appcompat.app.AppCompatCallback):312:312 -> w
-    7:9:androidx.appcompat.app.AppCompatDelegate getDelegate():589 -> w
-    10:12:void androidx.appcompat.app.AppCompatDelegateImpl.<init>(android.app.Activity,androidx.appcompat.app.AppCompatCallback):293:293 -> w
-    10:12:androidx.appcompat.app.AppCompatDelegate androidx.appcompat.app.AppCompatDelegate.create(android.app.Activity,androidx.appcompat.app.AppCompatCallback):312 -> w
-    10:12:androidx.appcompat.app.AppCompatDelegate getDelegate():589 -> w
-    13:15:androidx.appcompat.app.AppCompatDelegate getDelegate():589:589 -> w
-    1:8:void initViewTreeOwners():221:221 -> x
-    9:14:void androidx.lifecycle.ViewTreeLifecycleOwner.set(android.view.View,androidx.lifecycle.LifecycleOwner):0:0 -> x
-    9:14:void initViewTreeOwners():221 -> x
-    15:17:void androidx.lifecycle.ViewTreeLifecycleOwner.set(android.view.View,androidx.lifecycle.LifecycleOwner):37:37 -> x
-    15:17:void initViewTreeOwners():221 -> x
-    18:25:void initViewTreeOwners():222:222 -> x
-    26:31:void androidx.lifecycle.ViewTreeViewModelStoreOwner.set(android.view.View,androidx.lifecycle.ViewModelStoreOwner):0:0 -> x
-    26:31:void initViewTreeOwners():222 -> x
-    32:34:void androidx.lifecycle.ViewTreeViewModelStoreOwner.set(android.view.View,androidx.lifecycle.ViewModelStoreOwner):38:38 -> x
-    32:34:void initViewTreeOwners():222 -> x
-    35:42:void initViewTreeOwners():223:223 -> x
-    43:48:void androidx.savedstate.ViewTreeSavedStateRegistryOwner.set(android.view.View,androidx.savedstate.SavedStateRegistryOwner):0:0 -> x
-    43:48:void initViewTreeOwners():223 -> x
-    49:51:void androidx.savedstate.ViewTreeSavedStateRegistryOwner.set(android.view.View,androidx.savedstate.SavedStateRegistryOwner):41:41 -> x
-    49:51:void initViewTreeOwners():223 -> x
-    52:59:void initViewTreeOwners():224:224 -> x
-    60:65:void androidx.activity.ViewTreeOnBackPressedDispatcherOwner.set(android.view.View,androidx.activity.OnBackPressedDispatcherOwner):0:0 -> x
-    60:65:void initViewTreeOwners():224 -> x
-    66:69:void androidx.activity.ViewTreeOnBackPressedDispatcherOwner.set(android.view.View,androidx.activity.OnBackPressedDispatcherOwner):39:39 -> x
-    66:69:void initViewTreeOwners():224 -> x
+    5:6:androidx.appcompat.app.AppCompatDelegate getDelegate():589:589 -> x
+    7:9:androidx.appcompat.app.AppCompatDelegate androidx.appcompat.app.AppCompatDelegate.create(android.app.Activity,androidx.appcompat.app.AppCompatCallback):312:312 -> x
+    7:9:androidx.appcompat.app.AppCompatDelegate getDelegate():589 -> x
+    10:12:void androidx.appcompat.app.AppCompatDelegateImpl.<init>(android.app.Activity,androidx.appcompat.app.AppCompatCallback):293:293 -> x
+    10:12:androidx.appcompat.app.AppCompatDelegate androidx.appcompat.app.AppCompatDelegate.create(android.app.Activity,androidx.appcompat.app.AppCompatCallback):312 -> x
+    10:12:androidx.appcompat.app.AppCompatDelegate getDelegate():589 -> x
+    13:15:androidx.appcompat.app.AppCompatDelegate getDelegate():589:589 -> x
+    1:8:void initViewTreeOwners():221:221 -> y
+    9:14:void androidx.lifecycle.ViewTreeLifecycleOwner.set(android.view.View,androidx.lifecycle.LifecycleOwner):0:0 -> y
+    9:14:void initViewTreeOwners():221 -> y
+    15:17:void androidx.lifecycle.ViewTreeLifecycleOwner.set(android.view.View,androidx.lifecycle.LifecycleOwner):37:37 -> y
+    15:17:void initViewTreeOwners():221 -> y
+    18:25:void initViewTreeOwners():222:222 -> y
+    26:31:void androidx.lifecycle.ViewTreeViewModelStoreOwner.set(android.view.View,androidx.lifecycle.ViewModelStoreOwner):0:0 -> y
+    26:31:void initViewTreeOwners():222 -> y
+    32:34:void androidx.lifecycle.ViewTreeViewModelStoreOwner.set(android.view.View,androidx.lifecycle.ViewModelStoreOwner):38:38 -> y
+    32:34:void initViewTreeOwners():222 -> y
+    35:42:void initViewTreeOwners():223:223 -> y
+    43:48:void androidx.savedstate.ViewTreeSavedStateRegistryOwner.set(android.view.View,androidx.savedstate.SavedStateRegistryOwner):0:0 -> y
+    43:48:void initViewTreeOwners():223 -> y
+    49:51:void androidx.savedstate.ViewTreeSavedStateRegistryOwner.set(android.view.View,androidx.savedstate.SavedStateRegistryOwner):41:41 -> y
+    49:51:void initViewTreeOwners():223 -> y
+    52:59:void initViewTreeOwners():224:224 -> y
+    60:65:void androidx.activity.ViewTreeOnBackPressedDispatcherOwner.set(android.view.View,androidx.activity.OnBackPressedDispatcherOwner):0:0 -> y
+    60:65:void initViewTreeOwners():224 -> y
+    66:69:void androidx.activity.ViewTreeOnBackPressedDispatcherOwner.set(android.view.View,androidx.activity.OnBackPressedDispatcherOwner):39:39 -> y
+    66:69:void initViewTreeOwners():224 -> y
 androidx.appcompat.app.AppCompatActivity$1 -> m4:
 # {"id":"sourceFile","fileName":"AppCompatActivity.java"}
     byte AppCompatActivity$1.$r8$classId -> a
@@ -148294,7 +148279,8 @@ androidx.fragment.app.DialogFragment -> androidx.fragment.app.a:
     android.app.Dialog mDialog -> k0
     boolean mViewDestroyed -> l0
     boolean mDismissed -> m0
-    boolean mDialogCreated -> n0
+    boolean mShownByMe -> n0
+    boolean mDialogCreated -> o0
     1:3:void <init>():189:189 -> <init>
     4:11:void <init>():108:108 -> <init>
     12:18:void <init>():116:116 -> <init>
@@ -148309,60 +148295,62 @@ androidx.fragment.app.DialogFragment -> androidx.fragment.app.a:
     1:6:void dismissInternal(boolean,boolean,boolean):333:333 -> E
     1:6:void dismissInternal(boolean,boolean):0 -> E
       # {"id":"com.android.tools.r8.synthesized"}
-    7:8:void dismissInternal(boolean,boolean,boolean):336:336 -> E
-    7:8:void dismissInternal(boolean,boolean):0 -> E
-    9:13:void dismissInternal(boolean,boolean,boolean):338:338 -> E
-    9:13:void dismissInternal(boolean,boolean):0 -> E
-    14:16:void dismissInternal(boolean,boolean,boolean):342:342 -> E
-    14:16:void dismissInternal(boolean,boolean):0 -> E
-    17:23:void dismissInternal(boolean,boolean,boolean):343:343 -> E
-    17:23:void dismissInternal(boolean,boolean):0 -> E
-    24:35:void dismissInternal(boolean,boolean,boolean):349:349 -> E
-    24:35:void dismissInternal(boolean,boolean):0 -> E
-    36:41:void dismissInternal(boolean,boolean,boolean):350:350 -> E
-    36:41:void dismissInternal(boolean,boolean):0 -> E
-    42:48:void dismissInternal(boolean,boolean,boolean):352:352 -> E
-    42:48:void dismissInternal(boolean,boolean):0 -> E
-    49:50:void dismissInternal(boolean,boolean,boolean):356:356 -> E
-    49:50:void dismissInternal(boolean,boolean):0 -> E
-    51:54:void dismissInternal(boolean,boolean,boolean):357:357 -> E
-    51:54:void dismissInternal(boolean,boolean):0 -> E
-    55:62:void dismissInternal(boolean,boolean,boolean):362:362 -> E
-    55:62:void dismissInternal(boolean,boolean):0 -> E
-    63:71:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):830:830 -> E
-    63:71:void dismissInternal(boolean,boolean,boolean):362 -> E
-    63:71:void dismissInternal(boolean,boolean):0 -> E
-    72:74:void dismissInternal(boolean,boolean,boolean):365:365 -> E
-    72:74:void dismissInternal(boolean,boolean):0 -> E
-    75:80:void dismissInternal(boolean,boolean):0:0 -> E
-      # {"id":"com.android.tools.r8.outlineCallsite","positions":{"1":108,"3":110,"6":113,"9":117},"outline":"Lal0;a(Ljava/lang/String;I)Ljava/lang/String;"}
-    81:84:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
-    81:84:void dismissInternal(boolean,boolean,boolean):362 -> E
-    81:84:void dismissInternal(boolean,boolean):0 -> E
-    85:92:void dismissInternal(boolean,boolean,boolean):367:367 -> E
-    85:92:void dismissInternal(boolean,boolean):0 -> E
-    93:94:androidx.fragment.app.FragmentTransaction androidx.fragment.app.FragmentTransaction.setReorderingAllowed(boolean):855:855 -> E
-    93:94:void dismissInternal(boolean,boolean,boolean):368 -> E
+    7:9:void dismissInternal(boolean,boolean,boolean):336:336 -> E
+    7:9:void dismissInternal(boolean,boolean):0 -> E
+    10:11:void dismissInternal(boolean,boolean,boolean):337:337 -> E
+    10:11:void dismissInternal(boolean,boolean):0 -> E
+    12:16:void dismissInternal(boolean,boolean,boolean):338:338 -> E
+    12:16:void dismissInternal(boolean,boolean):0 -> E
+    17:19:void dismissInternal(boolean,boolean,boolean):342:342 -> E
+    17:19:void dismissInternal(boolean,boolean):0 -> E
+    20:26:void dismissInternal(boolean,boolean,boolean):343:343 -> E
+    20:26:void dismissInternal(boolean,boolean):0 -> E
+    27:38:void dismissInternal(boolean,boolean,boolean):349:349 -> E
+    27:38:void dismissInternal(boolean,boolean):0 -> E
+    39:44:void dismissInternal(boolean,boolean,boolean):350:350 -> E
+    39:44:void dismissInternal(boolean,boolean):0 -> E
+    45:51:void dismissInternal(boolean,boolean,boolean):352:352 -> E
+    45:51:void dismissInternal(boolean,boolean):0 -> E
+    52:53:void dismissInternal(boolean,boolean,boolean):356:356 -> E
+    52:53:void dismissInternal(boolean,boolean):0 -> E
+    54:57:void dismissInternal(boolean,boolean,boolean):357:357 -> E
+    54:57:void dismissInternal(boolean,boolean):0 -> E
+    58:65:void dismissInternal(boolean,boolean,boolean):362:362 -> E
+    58:65:void dismissInternal(boolean,boolean):0 -> E
+    66:74:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):830:830 -> E
+    66:74:void dismissInternal(boolean,boolean,boolean):362 -> E
+    66:74:void dismissInternal(boolean,boolean):0 -> E
+    75:77:void dismissInternal(boolean,boolean,boolean):365:365 -> E
+    75:77:void dismissInternal(boolean,boolean):0 -> E
+    78:83:void dismissInternal(boolean,boolean):0:0 -> E
+      # {"id":"com.android.tools.r8.outlineCallsite","positions":{"1":111,"3":113,"6":116,"9":120},"outline":"Lal0;a(Ljava/lang/String;I)Ljava/lang/String;"}
+    84:87:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
+    84:87:void dismissInternal(boolean,boolean,boolean):362 -> E
+    84:87:void dismissInternal(boolean,boolean):0 -> E
+    88:95:void dismissInternal(boolean,boolean,boolean):367:367 -> E
+    88:95:void dismissInternal(boolean,boolean):0 -> E
+    96:97:androidx.fragment.app.FragmentTransaction androidx.fragment.app.FragmentTransaction.setReorderingAllowed(boolean):855:855 -> E
+    96:97:void dismissInternal(boolean,boolean,boolean):368 -> E
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    93:94:void dismissInternal(boolean,boolean):0 -> E
-    95:99:void dismissInternal(boolean,boolean,boolean):369:369 -> E
-    95:99:void dismissInternal(boolean,boolean):0 -> E
-    100:103:void dismissInternal(boolean,boolean,boolean):374:374 -> E
-    100:103:void dismissInternal(boolean,boolean):0 -> E
-    104:107:void dismissInternal(boolean,boolean,boolean):376:376 -> E
-    104:107:void dismissInternal(boolean,boolean):0 -> E
-    108:108:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
-    108:108:void dismissInternal(boolean,boolean,boolean):362 -> E
-    108:108:void dismissInternal(boolean,boolean):0 -> E
-    110:110:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
-    110:110:void dismissInternal(boolean,boolean,boolean):362 -> E
-    110:110:void dismissInternal(boolean,boolean):0 -> E
+    96:97:void dismissInternal(boolean,boolean):0 -> E
+    98:102:void dismissInternal(boolean,boolean,boolean):369:369 -> E
+    98:102:void dismissInternal(boolean,boolean):0 -> E
+    103:106:void dismissInternal(boolean,boolean,boolean):374:374 -> E
+    103:106:void dismissInternal(boolean,boolean):0 -> E
+    107:110:void dismissInternal(boolean,boolean,boolean):376:376 -> E
+    107:110:void dismissInternal(boolean,boolean):0 -> E
+    111:111:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
+    111:111:void dismissInternal(boolean,boolean,boolean):362 -> E
+    111:111:void dismissInternal(boolean,boolean):0 -> E
     113:113:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
     113:113:void dismissInternal(boolean,boolean,boolean):362 -> E
     113:113:void dismissInternal(boolean,boolean):0 -> E
-    117:117:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
-    117:117:void dismissInternal(boolean,boolean,boolean):362 -> E
-    117:117:void dismissInternal(boolean,boolean):0 -> E
+    116:116:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
+    116:116:void dismissInternal(boolean,boolean,boolean):362 -> E
+    116:116:void dismissInternal(boolean,boolean):0 -> E
+    120:120:void androidx.fragment.app.FragmentManager.popBackStack(int,int,boolean):828:828 -> E
+    120:120:void dismissInternal(boolean,boolean,boolean):362 -> E
+    120:120:void dismissInternal(boolean,boolean):0 -> E
     1:3:android.app.Dialog getDialog():388:388 -> F
     1:3:int getTheme():409:409 -> G
     1:3:boolean isCancelable():430:430 -> H
@@ -148371,6 +148359,16 @@ androidx.fragment.app.DialogFragment -> androidx.fragment.app.a:
     11:18:void setupDialog(android.app.Dialog,int):596:596 -> J
     19:21:void setupDialog(android.app.Dialog,int):598:598 -> J
     22:25:void setupDialog(android.app.Dialog,int):604:604 -> J
+    2:4:void show(androidx.fragment.app.FragmentManager,java.lang.String):257:257 -> K
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroidx/fragment/app/d;Ljava/lang/String;)V"}
+    5:6:void show(androidx.fragment.app.FragmentManager,java.lang.String):258:258 -> K
+    7:10:void show(androidx.fragment.app.FragmentManager,java.lang.String):259:259 -> K
+    11:12:androidx.fragment.app.FragmentTransaction androidx.fragment.app.FragmentTransaction.setReorderingAllowed(boolean):855:855 -> K
+    11:12:void show(androidx.fragment.app.FragmentManager,java.lang.String):260 -> K
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    13:15:androidx.fragment.app.FragmentTransaction androidx.fragment.app.FragmentTransaction.add(androidx.fragment.app.Fragment,java.lang.String):224:224 -> K
+    13:15:void show(androidx.fragment.app.FragmentManager,java.lang.String):261 -> K
+    16:19:void show(androidx.fragment.app.FragmentManager,java.lang.String):262:262 -> K
     1:5:androidx.fragment.app.FragmentContainer androidx.fragment.app.Fragment.createFragmentContainer():3037:3037 -> a
     1:5:androidx.fragment.app.FragmentContainer createFragmentContainer():526 -> a
       # {"id":"com.android.tools.r8.residualsignature","signature":"()Lgt;"}
@@ -148444,15 +148442,16 @@ androidx.fragment.app.DialogFragment -> androidx.fragment.app.a:
     1:3:void onAttach(android.content.Context):466:466 -> v
     4:5:androidx.lifecycle.LiveData androidx.fragment.app.Fragment.getViewLifecycleOwnerLiveData():397:397 -> v
     4:5:void onAttach(android.content.Context):467 -> v
-    6:11:void onAttach(android.content.Context):467:467 -> v
-    12:14:void onAttach(android.content.Context):471:471 -> v
+    6:10:void onAttach(android.content.Context):467:467 -> v
+    11:15:void onAttach(android.content.Context):468:468 -> v
+    16:18:void onAttach(android.content.Context):471:471 -> v
     2:3:void androidx.fragment.app.Fragment.onDetach():2290:2290 -> w
     2:3:void onDetach():478 -> w
-    4:7:void onDetach():479:479 -> w
-    8:9:void onDetach():483:483 -> w
-    10:11:androidx.lifecycle.LiveData androidx.fragment.app.Fragment.getViewLifecycleOwnerLiveData():397:397 -> w
-    10:11:void onDetach():485 -> w
-    12:17:void onDetach():485:485 -> w
+    4:11:void onDetach():479:479 -> w
+    12:13:void onDetach():483:483 -> w
+    14:15:androidx.lifecycle.LiveData androidx.fragment.app.Fragment.getViewLifecycleOwnerLiveData():397:397 -> w
+    14:15:void onDetach():485 -> w
+    16:21:void onDetach():485:485 -> w
     1:4:android.view.LayoutInflater onGetLayoutInflater(android.os.Bundle):566:566 -> x
     5:17:android.view.LayoutInflater onGetLayoutInflater(android.os.Bundle):567:567 -> x
     18:23:void prepareDialog(android.os.Bundle):662:662 -> x
@@ -149338,85 +149337,84 @@ androidx.fragment.app.FragmentActivity -> androidx.fragment.app.c:
     1:6:void onStateNotSaved():297:297 -> onStateNotSaved
     1:4:void onStop():369:369 -> onStop
     5:6:void onStop():371:371 -> onStop
-    7:12:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> onStop
-    7:12:androidx.fragment.app.FragmentManager getSupportFragmentManager():462 -> onStop
+    7:16:void markFragmentsCreated():764:764 -> onStop
+    7:16:void onStop():372 -> onStop
+    17:18:void onStop():374:374 -> onStop
+    19:22:void androidx.fragment.app.FragmentController.dispatchStop():307:307 -> onStop
+    19:22:void onStop():374 -> onStop
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    7:12:void markFragmentsCreated():764 -> onStop
-    7:12:void onStop():372 -> onStop
-    13:14:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> onStop
-    13:14:androidx.fragment.app.FragmentManager getSupportFragmentManager():462 -> onStop
-    13:14:void markFragmentsCreated():764 -> onStop
-    13:14:void onStop():372 -> onStop
-    15:20:void markFragmentsCreated():764:764 -> onStop
-    15:20:void onStop():372 -> onStop
-    21:24:void androidx.fragment.app.FragmentController.dispatchStop():307:307 -> onStop
-    21:24:void onStop():374 -> onStop
-      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    25:26:void androidx.fragment.app.FragmentController.dispatchStop():307:307 -> onStop
+    23:24:void androidx.fragment.app.FragmentController.dispatchStop():307:307 -> onStop
+    23:24:void onStop():374 -> onStop
+    25:26:void androidx.fragment.app.FragmentManager.dispatchStop():2917:2917 -> onStop
+    25:26:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
     25:26:void onStop():374 -> onStop
-    27:28:void androidx.fragment.app.FragmentManager.dispatchStop():2917:2917 -> onStop
+    27:28:void androidx.fragment.app.FragmentManager.dispatchStop():2918:2918 -> onStop
     27:28:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
     27:28:void onStop():374 -> onStop
-    29:30:void androidx.fragment.app.FragmentManager.dispatchStop():2918:2918 -> onStop
-    29:30:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
-    29:30:void onStop():374 -> onStop
-    31:33:void androidx.fragment.app.FragmentManagerViewModel.setIsStateSaved(boolean):96:96 -> onStop
-    31:33:void androidx.fragment.app.FragmentManager.dispatchStop():2918 -> onStop
+    29:31:void androidx.fragment.app.FragmentManagerViewModel.setIsStateSaved(boolean):96:96 -> onStop
+    29:31:void androidx.fragment.app.FragmentManager.dispatchStop():2918 -> onStop
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    31:33:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
-    31:33:void onStop():374 -> onStop
-    34:36:void androidx.fragment.app.FragmentManager.dispatchStop():2919:2919 -> onStop
-    34:36:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
-    34:36:void onStop():374 -> onStop
-    37:44:void onStop():375:375 -> onStop
-    1:2:java.util.List androidx.fragment.app.FragmentManager.getFragments():1164:1164 -> v
-    1:2:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):770 -> v
+    29:31:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
+    29:31:void onStop():374 -> onStop
+    32:34:void androidx.fragment.app.FragmentManager.dispatchStop():2919:2919 -> onStop
+    32:34:void androidx.fragment.app.FragmentController.dispatchStop():307 -> onStop
+    32:34:void onStop():374 -> onStop
+    35:42:void onStop():375:375 -> onStop
+    1:2:androidx.fragment.app.FragmentManager getSupportFragmentManager():462:462 -> v
+      # {"id":"com.android.tools.r8.residualsignature","signature":"()Landroidx/fragment/app/d;"}
+    3:6:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> v
+    3:6:androidx.fragment.app.FragmentManager getSupportFragmentManager():462 -> v
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    7:9:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> v
+    7:9:androidx.fragment.app.FragmentManager getSupportFragmentManager():462 -> v
+    1:2:java.util.List androidx.fragment.app.FragmentManager.getFragments():1164:1164 -> w
+    1:2:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):770 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
       # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroidx/fragment/app/d;)Z"}
-    3:6:java.util.List androidx.fragment.app.FragmentManager.getFragments():1164:1164 -> v
-    3:6:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):770 -> v
-    7:25:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):771:771 -> v
-    26:33:java.lang.Object androidx.fragment.app.Fragment.getHost():1008:1008 -> v
-    26:33:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):775 -> v
-    34:37:androidx.fragment.app.FragmentActivity androidx.fragment.app.FragmentActivity$HostCallbacks.onGetHost():630:630 -> v
-    34:37:java.lang.Object androidx.fragment.app.FragmentActivity$HostCallbacks.onGetHost():573 -> v
-    34:37:java.lang.Object androidx.fragment.app.Fragment.getHost():1008 -> v
+    3:6:java.util.List androidx.fragment.app.FragmentManager.getFragments():1164:1164 -> w
+    3:6:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):770 -> w
+    7:25:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):771:771 -> w
+    26:33:java.lang.Object androidx.fragment.app.Fragment.getHost():1008:1008 -> w
+    26:33:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):775 -> w
+    34:37:androidx.fragment.app.FragmentActivity androidx.fragment.app.FragmentActivity$HostCallbacks.onGetHost():630:630 -> w
+    34:37:java.lang.Object androidx.fragment.app.FragmentActivity$HostCallbacks.onGetHost():573 -> w
+    34:37:java.lang.Object androidx.fragment.app.Fragment.getHost():1008 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(2)"]}
-    34:37:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):775 -> v
-    38:41:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):776:776 -> v
-    42:46:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):777:777 -> v
-    47:57:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):779:779 -> v
-    58:60:androidx.lifecycle.Lifecycle androidx.fragment.app.FragmentViewLifecycleOwner.getLifecycle():87:87 -> v
-    58:60:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> v
+    34:37:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):775 -> w
+    38:41:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):776:776 -> w
+    42:46:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):777:777 -> w
+    47:57:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):779:779 -> w
+    58:60:androidx.lifecycle.Lifecycle androidx.fragment.app.FragmentViewLifecycleOwner.getLifecycle():87:87 -> w
+    58:60:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    61:62:androidx.lifecycle.Lifecycle androidx.fragment.app.FragmentViewLifecycleOwner.getLifecycle():88:88 -> v
-    61:62:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> v
-    63:64:androidx.lifecycle.Lifecycle$State androidx.lifecycle.LifecycleRegistry.getCurrentState():98:98 -> v
-    63:64:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> v
+    61:62:androidx.lifecycle.Lifecycle androidx.fragment.app.FragmentViewLifecycleOwner.getLifecycle():88:88 -> w
+    61:62:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> w
+    63:64:androidx.lifecycle.Lifecycle$State androidx.lifecycle.LifecycleRegistry.getCurrentState():98:98 -> w
+    63:64:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    65:70:boolean androidx.lifecycle.Lifecycle$State.isAtLeast(androidx.lifecycle.Lifecycle$State):278:278 -> v
-    65:70:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> v
-    71:72:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781:781 -> v
-    73:74:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92:92 -> v
-    73:74:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> v
+    65:70:boolean androidx.lifecycle.Lifecycle$State.isAtLeast(androidx.lifecycle.Lifecycle$State):278:278 -> w
+    65:70:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):780 -> w
+    71:72:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781:781 -> w
+    73:74:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92:92 -> w
+    73:74:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    75:77:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):105:105 -> v
-    75:77:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92 -> v
-    75:77:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> v
-    78:81:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):106:106 -> v
-    78:81:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92 -> v
-    78:81:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> v
-    82:83:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784:784 -> v
-    84:85:androidx.lifecycle.Lifecycle$State androidx.lifecycle.LifecycleRegistry.getCurrentState():98:98 -> v
-    84:85:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784 -> v
+    75:77:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):105:105 -> w
+    75:77:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92 -> w
+    75:77:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> w
+    78:81:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):106:106 -> w
+    78:81:void androidx.fragment.app.FragmentViewLifecycleOwner.setCurrentState(androidx.lifecycle.Lifecycle$State):92 -> w
+    78:81:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):781 -> w
+    82:83:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784:784 -> w
+    84:85:androidx.lifecycle.Lifecycle$State androidx.lifecycle.LifecycleRegistry.getCurrentState():98:98 -> w
+    84:85:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784 -> w
       # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    86:91:boolean androidx.lifecycle.Lifecycle$State.isAtLeast(androidx.lifecycle.Lifecycle$State):278:278 -> v
-    86:91:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784 -> v
-    92:93:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785:785 -> v
-    94:96:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):105:105 -> v
-    94:96:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785 -> v
-    97:102:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):106:106 -> v
-    97:102:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785 -> v
+    86:91:boolean androidx.lifecycle.Lifecycle$State.isAtLeast(androidx.lifecycle.Lifecycle$State):278:278 -> w
+    86:91:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):784 -> w
+    92:93:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785:785 -> w
+    94:96:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):105:105 -> w
+    94:96:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785 -> w
+    97:102:void androidx.lifecycle.LifecycleRegistry.setCurrentState(androidx.lifecycle.Lifecycle$State):106:106 -> w
+    97:102:boolean markState(androidx.fragment.app.FragmentManager,androidx.lifecycle.Lifecycle$State):785 -> w
 androidx.fragment.app.FragmentActivity$$ExternalSyntheticLambda1 -> b40:
 # {"id":"sourceFile","fileName":"D8$$SyntheticClass"}
 # {"id":"com.android.tools.r8.synthesized"}
@@ -149745,21 +149743,11 @@ androidx.fragment.app.FragmentContainerView -> androidx.fragment.app.FragmentCon
     73:75:androidx.fragment.app.Fragment getFragment():337 -> getFragment
     76:85:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1137:1137 -> getFragment
     76:85:androidx.fragment.app.Fragment getFragment():337 -> getFragment
-    86:87:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462:462 -> getFragment
-    86:87:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1140 -> getFragment
-    86:87:androidx.fragment.app.Fragment getFragment():337 -> getFragment
-    88:91:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> getFragment
-    88:91:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462 -> getFragment
-      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
-    88:91:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1140 -> getFragment
-    88:91:androidx.fragment.app.Fragment getFragment():337 -> getFragment
-    92:93:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentController.getSupportFragmentManager():70:70 -> getFragment
-    92:93:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentActivity.getSupportFragmentManager():462 -> getFragment
-    92:93:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1140 -> getFragment
-    92:93:androidx.fragment.app.Fragment getFragment():337 -> getFragment
-    94:102:androidx.fragment.app.Fragment getFragment():337:337 -> getFragment
-    103:110:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1142:1142 -> getFragment
-    103:110:androidx.fragment.app.Fragment getFragment():337 -> getFragment
+    86:89:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1140:1140 -> getFragment
+    86:89:androidx.fragment.app.Fragment getFragment():337 -> getFragment
+    90:98:androidx.fragment.app.Fragment getFragment():337:337 -> getFragment
+    99:106:androidx.fragment.app.FragmentManager androidx.fragment.app.FragmentManager.findFragmentManager(android.view.View):1142:1142 -> getFragment
+    99:106:androidx.fragment.app.Fragment getFragment():337 -> getFragment
     1:4:android.view.WindowInsets onApplyWindowInsets(android.view.WindowInsets):0:0 -> onApplyWindowInsets
     1:9:void removeAllViewsInLayout():308:308 -> removeAllViewsInLayout
     10:13:void removeAllViewsInLayout():309:309 -> removeAllViewsInLayout
@@ -154185,49 +154173,49 @@ androidx.fragment.app.SpecialEffectsController$FragmentStateManagerOperation -> 
     31:40:void androidx.fragment.app.SpecialEffectsController$Operation.<init>(androidx.fragment.app.SpecialEffectsController$Operation$State,androidx.fragment.app.SpecialEffectsController$Operation$LifecycleImpact,androidx.fragment.app.Fragment,androidx.core.os.CancellationSignal):545:545 -> <init>
     31:40:void <init>(androidx.fragment.app.SpecialEffectsController$Operation$State,androidx.fragment.app.SpecialEffectsController$Operation$LifecycleImpact,androidx.fragment.app.FragmentStateManager,androidx.core.os.CancellationSignal):726 -> <init>
     41:43:void <init>(androidx.fragment.app.SpecialEffectsController$Operation$State,androidx.fragment.app.SpecialEffectsController$Operation$LifecycleImpact,androidx.fragment.app.FragmentStateManager,androidx.core.os.CancellationSignal):728:728 -> <init>
-    1:5:boolean androidx.fragment.app.SpecialEffectsController$Operation.isCanceled():583:583 -> a
-    1:5:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():610 -> a
-    6:7:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():613:613 -> a
-    8:15:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():614:614 -> a
+    1:7:boolean androidx.fragment.app.SpecialEffectsController$Operation.isCanceled():583:583 -> a
+    1:7:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():610 -> a
+    8:9:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():613:613 -> a
+    10:15:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():614:614 -> a
     16:19:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():615:615 -> a
-    20:26:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():617:617 -> a
-    27:42:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():618:618 -> a
-    43:44:void androidx.core.os.CancellationSignal.cancel():74:75 -> a
-    43:44:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    45:47:void androidx.core.os.CancellationSignal.cancel():75:75 -> a
-    45:47:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    48:49:void androidx.core.os.CancellationSignal.cancel():76:76 -> a
+    20:24:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():617:617 -> a
+    25:40:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():618:618 -> a
+    41:42:void androidx.core.os.CancellationSignal.cancel():74:75 -> a
+    41:42:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    43:45:void androidx.core.os.CancellationSignal.cancel():75:75 -> a
+    43:45:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    46:47:void androidx.core.os.CancellationSignal.cancel():76:76 -> a
+    46:47:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    48:49:void androidx.core.os.CancellationSignal.cancel():78:78 -> a
     48:49:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    50:51:void androidx.core.os.CancellationSignal.cancel():78:78 -> a
+    50:51:void androidx.core.os.CancellationSignal.cancel():79:79 -> a
     50:51:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    52:53:void androidx.core.os.CancellationSignal.cancel():79:79 -> a
+    52:53:void androidx.core.os.CancellationSignal.cancel():80:80 -> a
     52:53:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    54:55:void androidx.core.os.CancellationSignal.cancel():80:80 -> a
-    54:55:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    56:58:void androidx.core.os.CancellationSignal.cancel():82:82 -> a
-    56:58:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    59:63:void androidx.core.os.CancellationSignal.cancel():86:86 -> a
-    59:63:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    64:65:void androidx.core.os.CancellationSignal.cancel():92:93 -> a
+    54:56:void androidx.core.os.CancellationSignal.cancel():82:82 -> a
+    54:56:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    57:61:void androidx.core.os.CancellationSignal.cancel():86:86 -> a
+    57:61:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    62:63:void androidx.core.os.CancellationSignal.cancel():92:93 -> a
+    62:63:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    64:65:void androidx.core.os.CancellationSignal.cancel():93:94 -> a
     64:65:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    66:67:void androidx.core.os.CancellationSignal.cancel():93:94 -> a
+    66:67:void androidx.core.os.CancellationSignal.cancel():94:94 -> a
     66:67:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    68:69:void androidx.core.os.CancellationSignal.cancel():94:94 -> a
+    68:69:void androidx.core.os.CancellationSignal.cancel():95:96 -> a
     68:69:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    70:71:void androidx.core.os.CancellationSignal.cancel():95:96 -> a
-    70:71:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    72:75:void androidx.core.os.CancellationSignal.cancel():95:95 -> a
-    72:75:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    76:77:void androidx.core.os.CancellationSignal.cancel():92:93 -> a
+    70:73:void androidx.core.os.CancellationSignal.cancel():95:95 -> a
+    70:73:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    74:75:void androidx.core.os.CancellationSignal.cancel():92:93 -> a
+    74:75:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    76:77:void androidx.core.os.CancellationSignal.cancel():93:94 -> a
     76:77:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    78:79:void androidx.core.os.CancellationSignal.cancel():93:94 -> a
+    78:79:void androidx.core.os.CancellationSignal.cancel():94:94 -> a
     78:79:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    80:81:void androidx.core.os.CancellationSignal.cancel():94:94 -> a
-    80:81:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    82:87:void androidx.core.os.CancellationSignal.cancel():95:95 -> a
-    82:87:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
-    88:92:void androidx.core.os.CancellationSignal.cancel():82:82 -> a
-    88:92:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    80:85:void androidx.core.os.CancellationSignal.cancel():95:95 -> a
+    80:85:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
+    86:90:void androidx.core.os.CancellationSignal.cancel():82:82 -> a
+    86:90:void androidx.fragment.app.SpecialEffectsController$Operation.cancel():619 -> a
     1:5:void androidx.fragment.app.SpecialEffectsController$Operation.complete():704:704 -> b
     1:5:void complete():770 -> b
     6:11:void androidx.fragment.app.SpecialEffectsController$Operation.complete():707:707 -> b

@@ -1,38 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Creating part: text field, the generated QR code on a white card, Save and Share buttons. -->
+<!-- Creating part: QR type menu with search, the fields of that type, the QR code on a white card,
+     Save and Share buttons, and the text inside the code. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true">
 
+    <!-- focusableInTouchMode: this layout takes the first focus instead of the type menu,
+         so the menu does not open by itself when the screen appears. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- QR type: a drop-down menu you can also type into to search (wifi, kontakt, platba...). -->
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/input_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:id="@+id/type_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/create_input_hint"
-            app:counterEnabled="true"
-            app:counterMaxLength="1000"
-            app:endIconMode="clear_text">
+            android:hint="@string/qr_type_hint"
+            app:helperText="@string/qr_type_search_helper"
+            app:startIconDrawable="@drawable/ic_type_text">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/input_text"
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/type_dropdown"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top|start"
-                android:inputType="textMultiLine"
-                android:maxLength="1000"
-                android:maxLines="6"
-                android:minLines="2" />
+                android:completionThreshold="1"
+                android:imeOptions="actionDone|flagNoExtractUi"
+                android:inputType="text|textNoSuggestions"
+                android:saveEnabled="false"
+                android:selectAllOnFocus="true" />
         </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- The fields of the chosen type are added here by MainActivity. -->
+        <LinearLayout
+            android:id="@+id/fields_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
 
         <!-- The card is kept square in MainActivity: as wide as the space allows, at most 360dp. -->
         <FrameLayout
@@ -112,6 +124,33 @@
                 android:enabled="false"
                 android:text="@string/action_share"
                 app:icon="@drawable/ic_share" />
+        </LinearLayout>
+
+        <!-- What is inside the QR code, so you can check it. Hidden while there is no code. -->
+        <LinearLayout
+            android:id="@+id/qr_content_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/qr_content_label"
+                android:textAppearance="?attr/textAppearanceLabelLarge"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <TextView
+                android:id="@+id/qr_content"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="monospace"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurface"
+                android:textIsSelectable="true" />
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
