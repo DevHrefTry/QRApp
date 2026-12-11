@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Theme of the QR app: Material 3, light and dark (the colors switch via values-night/colors_qr.xml). -->
+<resources>
+    <style name="Theme.QrApp" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/qr_primary</item>
+        <item name="colorOnPrimary">@color/qr_on_primary</item>
+        <item name="colorPrimaryContainer">@color/qr_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/qr_on_primary_container</item>
+        <item name="colorSecondary">@color/qr_secondary</item>
+        <item name="colorOnSecondary">@color/qr_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/qr_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/qr_on_secondary_container</item>
+        <item name="colorTertiary">@color/qr_tertiary</item>
+        <item name="colorOnTertiary">@color/qr_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/qr_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/qr_on_tertiary_container</item>
+        <item name="colorError">@color/qr_error</item>
+        <item name="colorOnError">@color/qr_on_error</item>
+        <item name="colorErrorContainer">@color/qr_error_container</item>
+        <item name="colorOnErrorContainer">@color/qr_on_error_container</item>
+        <item name="android:colorBackground">@color/qr_background</item>
+        <item name="colorOnBackground">@color/qr_on_background</item>
+        <item name="colorSurface">@color/qr_surface</item>
+        <item name="colorOnSurface">@color/qr_on_surface</item>
+        <item name="colorSurfaceVariant">@color/qr_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/qr_on_surface_variant</item>
+        <item name="colorOutline">@color/qr_outline</item>
+        <item name="colorOutlineVariant">@color/qr_outline_variant</item>
+        <item name="colorSurfaceInverse">@color/qr_surface_inverse</item>
+        <item name="colorOnSurfaceInverse">@color/qr_on_surface_inverse</item>
+        <item name="colorPrimaryInverse">@color/qr_primary_inverse</item>
+        <item name="colorSurfaceDim">@color/qr_surface_dim</item>
+        <item name="colorSurfaceBright">@color/qr_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/qr_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/qr_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/qr_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/qr_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/qr_surface_container_highest</item>
+    </style>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 color scheme (dark), generated from seed color #2F5BD3
+     with Google's material-color-utilities (TonalSpot, the Material Theme Builder default). -->
+<resources>
+    <color name="qr_primary">#B5C4FF</color>
+    <color name="qr_on_primary">#1C2D61</color>
+    <color name="qr_primary_container">#344479</color>
+    <color name="qr_on_primary_container">#DCE1FF</color>
+    <color name="qr_secondary">#C1C5DD</color>
+    <color name="qr_on_secondary">#2B3042</color>
+    <color name="qr_secondary_container">#414659</color>
+    <color name="qr_on_secondary_container">#DEE1F9</color>
+    <color name="qr_tertiary">#E3BADB</color>
+    <color name="qr_on_tertiary">#432740</color>
+    <color name="qr_tertiary_container">#5B3D57</color>
+    <color name="qr_on_tertiary_container">#FFD7F6</color>
+    <color name="qr_error">#FFB4AB</color>
+    <color name="qr_on_error">#690005</color>
+    <color name="qr_error_container">#93000A</color>
+    <color name="qr_on_error_container">#FFDAD6</color>
+    <color name="qr_background">#121318</color>
+    <color name="qr_on_background">#E3E1E9</color>
+    <color name="qr_surface">#121318</color>
+    <color name="qr_on_surface">#E3E1E9</color>
+    <color name="qr_surface_variant">#45464F</color>
+    <color name="qr_on_surface_variant">#C6C6D0</color>
+    <color name="qr_outline">#8F909A</color>
+    <color name="qr_outline_variant">#45464F</color>
+    <color name="qr_surface_inverse">#E3E1E9</color>
+    <color name="qr_on_surface_inverse">#2F3036</color>
+    <color name="qr_primary_inverse">#4C5C92</color>
+    <color name="qr_surface_dim">#121318</color>
+    <color name="qr_surface_bright">#38393F</color>
+    <color name="qr_surface_container_lowest">#0D0E13</color>
+    <color name="qr_surface_container_low">#1A1B21</color>
+    <color name="qr_surface_container">#1E1F25</color>
+    <color name="qr_surface_container_high">#292A2F</color>
+    <color name="qr_surface_container_highest">#34343A</color>
+</resources>
