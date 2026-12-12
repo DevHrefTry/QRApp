@@ -1,15 +1,20 @@
 package com.example.qrapp; // <- KEEP YOUR OWN package LINE HERE (the first line of your current MainActivity.java)
 
 import android.Manifest;
+import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -58,12 +63,13 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.datepicker.MaterialDatePicker;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.navigation.NavigationBarView;
+import com.google.android.material.navigationrail.NavigationRailView;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.android.material.timepicker.MaterialTimePicker;
@@ -77,6 +83,7 @@ import com.google.zxing.MultiFormatReader;
 import com.google.zxing.NotFoundException;
 import com.google.zxing.PlanarYUVLuminanceSource;
 import com.google.zxing.RGBLuminanceSource;
+import com.google.zxing.Result;
 import com.google.zxing.WriterException;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
@@ -89,6 +96,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -104,40 +112,57 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * One screen with two parts:
- *  - Scan:   live camera (CameraX) + QR decoding (ZXing), or decoding a picture from the gallery.
- *  - Create: choose a QR type (text, link, Wi-Fi, contact, payment, ...; see QrTypes), fill in its
- *            fields -> QR code (ZXing), which can be saved as PNG or shared.
+ * One screen with four pages:
+ *  - Scan QR:        live camera (CameraX) + QR decoding (ZXing), or decoding a picture from the gallery.
+ *  - Create QR:      choose a QR type (text, link, Wi-Fi, contact, payment, ...; see QrTypes), fill in
+ *                    its fields and the error correction level -> QR code, saved as PNG or shared.
+ *  - Scan barcode:   the same camera, looking for EAN, UPC, Code 128, Data Matrix, ... (see Barcodes).
+ *  - Create barcode: barcode type + content -> barcode, saved as PNG or shared.
  *
- * Phones in portrait show one part at a time (switched by the buttons at the top).
- * Screens 600dp and wider (tablets, phones in landscape) show both parts side by side,
- * thanks to res/layout-w600dp/activity_main.xml.
+ * Phones in portrait show one page at a time, picked in the bottom bar.
+ * Screens 600dp and wider (tablets, phones in landscape) have a side rail with "QR code" and
+ * "Barcode" and show scanning and creating side by side (res/layout-w600dp/activity_main.xml).
  */
 public class MainActivity extends AppCompatActivity {
 
     private static final String KEY_MODE = "mode";
-    private static final String KEY_RESULT = "scan_result";
     private static final String KEY_PERMISSION_ASKED = "permission_asked";
     private static final String KEY_QR_TYPE = "qr_type";
     private static final String KEY_QR_VALUES = "qr_values";
+    private static final String KEY_FAMILY = "family";
+    private static final String KEY_RESULTS = "scan_results";
+    private static final String KEY_RESULT_FORMATS = "scan_result_formats";
+    private static final String KEY_BARCODE_FORMAT = "barcode_format";
+    private static final String KEY_BARCODE_TEXT = "barcode_text";
+    private static final String KEY_PENDING_SAVE = "pending_save";
+
+    private static final String PREFS = "settings";
+    private static final String PREF_EC_LEVEL = "qr_error_correction";
 
     private static final int MODE_SCAN = 0;
     private static final int MODE_CREATE = 1;
+    private static final int FAMILY_QR = 0;
+    private static final int FAMILY_BARCODE = 1;
 
     /** Largest size of the QR card on screen. */
     private static final int MAX_QR_CARD_DP = 360;
+    /** Largest width of the barcode card on screen. */
+    private static final int MAX_BARCODE_CARD_DP = 480;
     /** Size of the saved/shared PNG (about this many pixels wide). */
     private static final int EXPORT_SIZE_PX = 1024;
+    /** White border around QR codes, in modules (the QR standard asks for 4). */
+    private static final int QR_MARGIN = 4;
     /** Wait this long after the last key press before redrawing the QR code. */
     private static final long GENERATE_DELAY_MS = 250;
     /** A format error on the field being typed in is shown only after this pause, not after every key. */
     private static final long ERROR_DELAY_MS = 900;
 
     // ---- Views ----
-    @Nullable
-    private MaterialButtonToggleGroup modeToggle; // null on wide screens (both parts are visible)
+    /** Bottom bar with 4 pages (phones) or side rail with QR code / Barcode (wide screens). */
+    private NavigationBarView navigation;
     private View panelScan;
     private View panelCreate;
+    private View panelBarcodeCreate;
     private PreviewView previewView;
     private View scanFrame;
     private View scanHint;
@@ -146,6 +171,7 @@ public class MainActivity extends AppCompatActivity {
     private MaterialButton permissionButton;
     private FloatingActionButton torchButton;
     private MaterialCardView resultCard;
+    private TextView resultTitle;
     private TextView resultText;
     private MaterialButton openButton;
     private TextInputLayout typeLayout;
@@ -158,14 +184,48 @@ public class MainActivity extends AppCompatActivity {
     private View qrPlaceholder;
     private MaterialButton saveQrButton;
     private MaterialButton shareQrButton;
+    private TextInputLayout ecLayout;
+    private MaterialAutoCompleteTextView ecDropdown;
+    private TextView qrCapacityText;
+    private TextInputLayout barcodeFormatLayout;
+    private MaterialAutoCompleteTextView barcodeFormatDropdown;
+    private TextInputLayout barcodeInputLayout;
+    private EditText barcodeInput;
+    private MaterialCardView barcodeCard;
+    private ImageView barcodeImage;
+    private View barcodePlaceholder;
+    private TextView barcodeInfo;
+    private MaterialButton saveBarcodeButton;
+    private MaterialButton shareBarcodeButton;
 
     // ---- State ----
     private boolean twoPane;
     private int mode = MODE_SCAN;
+    private int family = FAMILY_QR;
     private boolean permissionAsked;
     private boolean cameraBound;
+    /** Result shown on the scan page now (of the current family) and its format name. */
     @Nullable
     private String lastResult;
+    @Nullable
+    private String lastResultFormat;
+    /** The last result of each family, so switching QR <-> barcode keeps them. */
+    private String[] familyResults = new String[2];
+    private String[] familyResultFormats = new String[2];
+    /** Error correction chosen by the user (payment types always use M, see QrTypes). */
+    private ErrorCorrectionLevel userEcLevel = ErrorCorrectionLevel.M;
+    @Nullable
+    private FieldView capacityField; // the Text field, whose counter shows the real QR capacity
+    private Barcodes.Spec barcodeSpec = Barcodes.CREATE.get(0);
+    private String barcodeText = "";
+    @Nullable
+    private BitMatrix currentBarcode;
+    @Nullable
+    private String currentBarcodeContent;
+    @Nullable
+    private Barcodes.Spec currentBarcodeSpec;
+    /** Which picture the "save as" screen was opened for: FAMILY_QR or FAMILY_BARCODE. */
+    private int pendingSave = FAMILY_QR;
     @Nullable
     private BitMatrix currentQr;
     private QrTypes.Type currentType;
@@ -176,6 +236,8 @@ public class MainActivity extends AppCompatActivity {
     private final List<FieldView> fieldViews = new ArrayList<>();
     /** Set from the camera thread, read on the main thread. */
     private volatile boolean scanPaused;
+    /** What the camera looks for; read on the camera thread. */
+    private volatile int scanFamily = FAMILY_QR;
 
     // ---- Camera and decoding ----
     private LifecycleCameraController cameraController;
@@ -183,12 +245,18 @@ public class MainActivity extends AppCompatActivity {
     private ExecutorService decodeExecutor;
     private final MultiFormatReader cameraReader = new MultiFormatReader();
     private final MultiFormatReader pictureReader = new MultiFormatReader();
+    private final MultiFormatReader cameraBarcodeReader = new MultiFormatReader();
+    private final MultiFormatReader pictureBarcodeReader = new MultiFormatReader();
     private byte[] lumaBytes; // reused buffer for camera frames, used only on decodeExecutor
+    private byte[] uprightBytes; // reused buffer for turned camera frames (barcodes), decodeExecutor only
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Runnable generateQrRunnable = this::generateQr;
     @Nullable
     private Runnable pendingErrorRunnable;
+    private final Runnable generateBarcodeRunnable = this::generateBarcode;
+    @Nullable
+    private Runnable pendingBarcodeErrorRunnable;
 
     // ---- Results from system screens (permission dialog, photo picker, "save as") ----
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
@@ -202,10 +270,10 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
-    private final ActivityResultLauncher<String> saveQrLauncher =
+    private final ActivityResultLauncher<String> saveImageLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("image/png"), uri -> {
                 if (uri != null) {
-                    saveQrTo(uri);
+                    saveImageTo(uri);
                 }
             });
 
@@ -219,22 +287,42 @@ public class MainActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
 
+        findViews();
+        setUpDecoders();
+
         // Keep content away from the status bar, navigation bar, camera cutout and keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-            return insets;
+            boolean keyboardOpen = ime.bottom > bars.bottom;
+            if (twoPane) {
+                v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            } else {
+                // The bottom bar reaches under the system navigation bar; it is hidden while typing.
+                navigation.setVisibility(keyboardOpen ? View.GONE : View.VISIBLE);
+                navigation.setPadding(0, 0, 0, bars.bottom);
+                v.setPadding(bars.left, bars.top, bars.right, keyboardOpen ? ime.bottom : 0);
+            }
+            return WindowInsetsCompat.CONSUMED; // handled here, the bars must not add it again
         });
 
-        findViews();
-        setUpDecoders();
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        userEcLevel = parseLevel(prefs.getString(PREF_EC_LEVEL, "M"));
 
         if (savedInstanceState != null) {
             mode = savedInstanceState.getInt(KEY_MODE, MODE_SCAN);
+            family = savedInstanceState.getInt(KEY_FAMILY, FAMILY_QR);
             permissionAsked = savedInstanceState.getBoolean(KEY_PERMISSION_ASKED, false);
-            lastResult = savedInstanceState.getString(KEY_RESULT);
+            String[] results = savedInstanceState.getStringArray(KEY_RESULTS);
+            String[] formats = savedInstanceState.getStringArray(KEY_RESULT_FORMATS);
+            if (results != null && results.length == 2 && formats != null && formats.length == 2) {
+                familyResults = results;
+                familyResultFormats = formats;
+            }
+            barcodeSpec = Barcodes.specFor(savedInstanceState.getString(KEY_BARCODE_FORMAT));
+            barcodeText = savedInstanceState.getString(KEY_BARCODE_TEXT, "");
+            pendingSave = savedInstanceState.getInt(KEY_PENDING_SAVE, FAMILY_QR);
             Bundle values = savedInstanceState.getBundle(KEY_QR_VALUES);
             if (values != null) {
                 for (String key : values.keySet()) {
@@ -244,12 +332,18 @@ public class MainActivity extends AppCompatActivity {
         }
         currentType = QrTypes.byId(savedInstanceState != null ? savedInstanceState.getString(KEY_QR_TYPE) : null);
 
-        setUpModeSwitch();
+        scanFamily = family;
+        lastResult = familyResults[family];
+        lastResultFormat = familyResultFormats[family];
+
+        setUpNavigation();
         setUpScanPart();
         setUpCreatePart();
+        setUpBarcodePart();
 
+        updateScanTexts();
         if (lastResult != null) {
-            showScanResult(lastResult, false);
+            showScanResult(lastResult, lastResultFormat, false);
         }
     }
 
@@ -264,8 +358,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_MODE, mode);
+        outState.putInt(KEY_FAMILY, family);
         outState.putBoolean(KEY_PERMISSION_ASKED, permissionAsked);
-        outState.putString(KEY_RESULT, lastResult);
+        familyResults[family] = lastResult;
+        familyResultFormats[family] = lastResultFormat;
+        outState.putStringArray(KEY_RESULTS, familyResults);
+        outState.putStringArray(KEY_RESULT_FORMATS, familyResultFormats);
+        outState.putString(KEY_BARCODE_FORMAT, barcodeSpec.format.name());
+        outState.putString(KEY_BARCODE_TEXT, barcodeText);
+        outState.putInt(KEY_PENDING_SAVE, pendingSave);
         outState.putString(KEY_QR_TYPE, currentType.id);
         Bundle values = new Bundle();
         for (Map.Entry<String, String> entry : formValues.entrySet()) {
@@ -283,10 +384,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void findViews() {
-        modeToggle = findViewById(R.id.toggle_mode);
-        twoPane = modeToggle == null;
+        navigation = findViewById(R.id.navigation);
+        twoPane = navigation instanceof NavigationRailView;
         panelScan = findViewById(R.id.panel_scan);
         panelCreate = findViewById(R.id.panel_create);
+        panelBarcodeCreate = findViewById(R.id.panel_barcode_create);
         previewView = findViewById(R.id.preview_view);
         scanFrame = findViewById(R.id.scan_frame);
         scanHint = findViewById(R.id.scan_hint);
@@ -295,6 +397,7 @@ public class MainActivity extends AppCompatActivity {
         permissionButton = findViewById(R.id.btn_permission);
         torchButton = findViewById(R.id.btn_torch);
         resultCard = findViewById(R.id.result_card);
+        resultTitle = findViewById(R.id.result_title);
         resultText = findViewById(R.id.result_text);
         openButton = findViewById(R.id.btn_open);
         typeLayout = findViewById(R.id.type_layout);
@@ -307,6 +410,19 @@ public class MainActivity extends AppCompatActivity {
         qrPlaceholder = findViewById(R.id.qr_placeholder);
         saveQrButton = findViewById(R.id.btn_save_qr);
         shareQrButton = findViewById(R.id.btn_share_qr);
+        ecLayout = findViewById(R.id.ec_layout);
+        ecDropdown = findViewById(R.id.ec_dropdown);
+        qrCapacityText = findViewById(R.id.qr_capacity);
+        barcodeFormatLayout = findViewById(R.id.barcode_format_layout);
+        barcodeFormatDropdown = findViewById(R.id.barcode_format_dropdown);
+        barcodeInputLayout = findViewById(R.id.barcode_input_layout);
+        barcodeInput = findViewById(R.id.barcode_input);
+        barcodeCard = findViewById(R.id.barcode_card);
+        barcodeImage = findViewById(R.id.barcode_image);
+        barcodePlaceholder = findViewById(R.id.barcode_placeholder);
+        barcodeInfo = findViewById(R.id.barcode_info);
+        saveBarcodeButton = findViewById(R.id.btn_save_barcode);
+        shareBarcodeButton = findViewById(R.id.btn_share_barcode);
     }
 
     private void setUpDecoders() {
@@ -321,44 +437,78 @@ public class MainActivity extends AppCompatActivity {
         pictureHints.putAll(cameraHints);
         pictureHints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE); // slower, but a picture is decoded only once
         pictureReader.setHints(pictureHints);
+
+        Map<DecodeHintType, Object> barcodeHints = new EnumMap<>(DecodeHintType.class);
+        barcodeHints.put(DecodeHintType.POSSIBLE_FORMATS, Barcodes.SCAN_FORMATS);
+        cameraBarcodeReader.setHints(barcodeHints);
+
+        Map<DecodeHintType, Object> barcodePictureHints = new EnumMap<>(DecodeHintType.class);
+        barcodePictureHints.putAll(barcodeHints);
+        barcodePictureHints.put(DecodeHintType.TRY_HARDER, Boolean.TRUE);
+        pictureBarcodeReader.setHints(barcodePictureHints);
     }
 
     // =====================================================================================
-    // Switching between Scan and Create (phones in portrait only)
+    // Pages: bottom bar (phones) or side rail (wide screens)
     // =====================================================================================
 
-    private void setUpModeSwitch() {
-        if (modeToggle == null) {
-            return; // wide screen: both parts are always visible
-        }
-        modeToggle.check(mode == MODE_CREATE ? R.id.btn_mode_create : R.id.btn_mode_scan);
+    private void setUpNavigation() {
+        navigation.setSelectedItemId(currentNavigationItem()); // before the listener: no event now
         applyPanelVisibility();
-        modeToggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
-            if (!isChecked) {
-                return;
-            }
-            int newMode = checkedId == R.id.btn_mode_create ? MODE_CREATE : MODE_SCAN;
-            if (newMode != mode) {
-                mode = newMode;
-                applyPanelVisibility();
-                if (mode == MODE_SCAN) {
-                    hideKeyboard();
-                    View focused = getCurrentFocus();
-                    if (focused != null) {
-                        focused.clearFocus();
-                    }
-                }
-                updateCameraState();
-            }
+        navigation.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            int newFamily = (id == R.id.nav_scan_barcode || id == R.id.nav_create_barcode
+                    || id == R.id.nav_family_barcode) ? FAMILY_BARCODE : FAMILY_QR;
+            int newMode = (id == R.id.nav_create_qr || id == R.id.nav_create_barcode) ? MODE_CREATE : MODE_SCAN;
+            showPage(newFamily, twoPane ? mode : newMode);
+            return true;
         });
     }
 
-    private void applyPanelVisibility() {
+    private int currentNavigationItem() {
         if (twoPane) {
+            return family == FAMILY_BARCODE ? R.id.nav_family_barcode : R.id.nav_family_qr;
+        }
+        if (family == FAMILY_BARCODE) {
+            return mode == MODE_CREATE ? R.id.nav_create_barcode : R.id.nav_scan_barcode;
+        }
+        return mode == MODE_CREATE ? R.id.nav_create_qr : R.id.nav_scan_qr;
+    }
+
+    private void showPage(int newFamily, int newMode) {
+        if (newFamily == family && newMode == mode) {
             return;
         }
-        panelScan.setVisibility(mode == MODE_SCAN ? View.VISIBLE : View.GONE);
-        panelCreate.setVisibility(mode == MODE_CREATE ? View.VISIBLE : View.GONE);
+        hideKeyboard();
+        View focused = getCurrentFocus();
+        if (focused != null) {
+            focused.clearFocus();
+        }
+        if (newFamily != family) {
+            // Each family keeps its own last scan result.
+            familyResults[family] = lastResult;
+            familyResultFormats[family] = lastResultFormat;
+            family = newFamily;
+            scanFamily = newFamily;
+            lastResult = familyResults[family];
+            lastResultFormat = familyResultFormats[family];
+            updateScanTexts();
+            if (lastResult != null) {
+                showScanResult(lastResult, lastResultFormat, false);
+            } else {
+                scanAgain();
+            }
+        }
+        mode = newMode;
+        applyPanelVisibility();
+        updateCameraState();
+    }
+
+    private void applyPanelVisibility() {
+        boolean create = twoPane || mode == MODE_CREATE;
+        panelScan.setVisibility(twoPane || mode == MODE_SCAN ? View.VISIBLE : View.GONE);
+        panelCreate.setVisibility(create && family == FAMILY_QR ? View.VISIBLE : View.GONE);
+        panelBarcodeCreate.setVisibility(create && family == FAMILY_BARCODE ? View.VISIBLE : View.GONE);
     }
 
     private boolean isScanPartVisible() {
@@ -409,10 +559,31 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btn_share_text).setOnClickListener(v -> shareResultText());
         findViewById(R.id.btn_scan_again).setOnClickListener(v -> scanAgain());
 
-        // The frame in the middle of the camera: 60 % of the shorter side.
+        // The frame in the middle of the camera: a square for QR codes, a wide box for barcodes.
         findViewById(R.id.camera_container).addOnLayoutChangeListener(
-                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
-                        resizeSquare(scanFrame, Math.round(Math.min(right - left, bottom - top) * 0.6f)));
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> updateScanFrameSize());
+    }
+
+    private void updateScanFrameSize() {
+        View container = findViewById(R.id.camera_container);
+        int width = container.getWidth();
+        int height = container.getHeight();
+        if (width <= 0 || height <= 0) {
+            return;
+        }
+        if (family == FAMILY_BARCODE) {
+            int frameWidth = Math.round(width * 0.8f);
+            resizeView(scanFrame, frameWidth, Math.round(Math.min(frameWidth * 0.5f, height * 0.45f)));
+        } else {
+            int side = Math.round(Math.min(width, height) * 0.6f);
+            resizeView(scanFrame, side, side);
+        }
+    }
+
+    /** Hint over the camera and frame shape follow what is being scanned. */
+    private void updateScanTexts() {
+        ((TextView) scanHint).setText(family == FAMILY_BARCODE ? R.string.scan_hint_barcode : R.string.scan_hint);
+        updateScanFrameSize();
     }
 
     /** Shows the camera, or the explanation why it can't be shown, and starts/stops the camera. */
@@ -493,14 +664,53 @@ public class MainActivity extends AppCompatActivity {
             if (scanPaused) {
                 return;
             }
-            String text = decode(lumaSourceFrom(image), cameraReader);
-            if (text != null && !scanPaused) {
+            int frameFamily = scanFamily;
+            Result result;
+            if (frameFamily == FAMILY_QR) {
+                result = decode(lumaSourceFrom(image), cameraReader); // QR codes are found at any angle
+            } else {
+                result = decodeBarcodeFrame(image);
+            }
+            if (result != null && !scanPaused) {
                 scanPaused = true;
-                mainHandler.post(() -> showScanResult(text, true));
+                String text = result.getText();
+                String format = Barcodes.displayName(result.getBarcodeFormat());
+                mainHandler.post(() -> {
+                    if (family == frameFamily) { // the user may have switched pages meanwhile
+                        showScanResult(text, format, true);
+                    } else {
+                        scanPaused = lastResult != null;
+                    }
+                });
             }
         } finally {
             image.close(); // must always be closed, otherwise the camera stops sending frames
         }
+    }
+
+    /**
+     * Linear barcodes are read along rows of pixels, so the frame is first turned upright (as the
+     * user sees it). If nothing is found, the frame is also tried as it comes from the sensor,
+     * which catches barcodes held across the screen.
+     */
+    @Nullable
+    private Result decodeBarcodeFrame(@NonNull ImageProxy image) {
+        LuminanceSource sensor = lumaSourceFrom(image);
+        int rotation = image.getImageInfo().getRotationDegrees();
+        if (rotation == 0) {
+            return decode(sensor, cameraBarcodeReader);
+        }
+        int width = image.getWidth();
+        int height = image.getHeight();
+        byte[] upright = Barcodes.rotate(lumaBytes, image.getPlanes()[0].getRowStride(), width, height, rotation,
+                uprightBytes);
+        uprightBytes = upright;
+        boolean swapped = rotation == 90 || rotation == 270;
+        int uprightWidth = swapped ? height : width;
+        int uprightHeight = swapped ? width : height;
+        Result result = decode(new PlanarYUVLuminanceSource(upright, uprightWidth, uprightHeight,
+                0, 0, uprightWidth, uprightHeight, false), cameraBarcodeReader);
+        return result != null ? result : decode(sensor, cameraBarcodeReader);
     }
 
     /**
@@ -522,11 +732,11 @@ public class MainActivity extends AppCompatActivity {
         return new PlanarYUVLuminanceSource(lumaBytes, rowStride, height, 0, 0, width, height, false);
     }
 
-    /** Returns the text of the QR code, or null when there is none. QR codes are found at any rotation. */
+    /** Returns what was found (text and format), or null when there is no code. */
     @Nullable
-    private static String decode(@NonNull LuminanceSource source, @NonNull MultiFormatReader reader) {
+    private static Result decode(@NonNull LuminanceSource source, @NonNull MultiFormatReader reader) {
         try {
-            return reader.decodeWithState(new BinaryBitmap(new HybridBinarizer(source))).getText();
+            return reader.decodeWithState(new BinaryBitmap(new HybridBinarizer(source)));
         } catch (NotFoundException e) {
             return null;
         } finally {
@@ -534,10 +744,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** Decodes a QR code from a picture chosen in the photo picker. */
+    /** Decodes a QR code or barcode (depending on the page) from a picture chosen in the photo picker. */
     private void scanPicture(@NonNull Uri uri) {
+        int pictureFamily = family;
         decodeExecutor.execute(() -> {
-            String text = null;
+            Result found = null;
             boolean loaded = false;
             try {
                 Bitmap bitmap = loadScaledBitmap(uri, 2000);
@@ -548,22 +759,34 @@ public class MainActivity extends AppCompatActivity {
                     int[] pixels = new int[w * h];
                     bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
                     bitmap.recycle();
-                    text = decode(new RGBLuminanceSource(w, h, pixels), pictureReader);
+                    RGBLuminanceSource source = new RGBLuminanceSource(w, h, pixels);
+                    if (pictureFamily == FAMILY_QR) {
+                        found = decode(source, pictureReader);
+                    } else {
+                        found = decode(source, pictureBarcodeReader);
+                        if (found == null) {
+                            // a barcode standing upright in the picture: turn the picture by 90 degrees
+                            byte[] turned = Barcodes.rotate(source.getMatrix(), w, w, h, 90);
+                            found = decode(new PlanarYUVLuminanceSource(turned, h, w, 0, 0, h, w, false),
+                                    pictureBarcodeReader);
+                        }
+                    }
                 }
             } catch (IOException | SecurityException | OutOfMemoryError e) {
-                // handled below: loaded stays false or text stays null
+                // handled below: loaded stays false or found stays null
             }
-            final String result = text;
+            final Result result = found;
             final boolean wasLoaded = loaded;
             mainHandler.post(() -> {
                 if (isDestroyed()) {
                     return;
                 }
-                if (result != null) {
-                    scanPaused = true;
-                    showScanResult(result, true);
-                } else {
-                    toast(wasLoaded ? R.string.error_no_qr_in_image : R.string.error_image_load);
+                if (result != null && family == pictureFamily) {
+                    showScanResult(result.getText(), Barcodes.displayName(result.getBarcodeFormat()), true);
+                } else if (result == null) {
+                    toast(!wasLoaded ? R.string.error_image_load
+                            : pictureFamily == FAMILY_QR ? R.string.error_no_qr_in_image
+                            : R.string.error_no_barcode_in_image);
                 }
             });
         });
@@ -591,15 +814,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void showScanResult(@NonNull String text, boolean vibrate) {
+    private void showScanResult(@NonNull String text, @Nullable String format, boolean vibrate) {
         if (isDestroyed()) {
             return;
         }
         lastResult = text;
+        lastResultFormat = format;
         scanPaused = true;
+        // QR page: "Scanned text"; barcode page: the format, for example "EAN-13".
+        if (family == FAMILY_BARCODE && format != null) {
+            resultTitle.setText(format);
+        } else {
+            resultTitle.setText(R.string.scan_result_title);
+        }
         resultText.setText(text);
         resultText.scrollTo(0, 0);
-        openButton.setVisibility(buildOpenIntent(text) != null ? View.VISIBLE : View.GONE);
+        // Links, e-mails, phone numbers... can be opened; other barcodes (product numbers) can be searched.
+        boolean canOpen = buildOpenIntent(text) != null;
+        openButton.setText(canOpen ? R.string.action_open : R.string.action_search);
+        openButton.setIconResource(canOpen ? R.drawable.ic_open : R.drawable.ic_search);
+        openButton.setVisibility(canOpen || family == FAMILY_BARCODE ? View.VISIBLE : View.GONE);
         resultCard.setVisibility(View.VISIBLE);
         scanHint.setVisibility(View.GONE);
         if (vibrate) {
@@ -611,6 +845,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void scanAgain() {
         lastResult = null;
+        lastResultFormat = null;
         resultCard.setVisibility(View.GONE);
         if (permissionView.getVisibility() != View.VISIBLE) {
             scanHint.setVisibility(View.VISIBLE);
@@ -633,9 +868,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openResult() {
-        Intent intent = lastResult == null ? null : buildOpenIntent(lastResult);
-        if (intent == null) {
+        if (lastResult == null) {
             return;
+        }
+        Intent intent = buildOpenIntent(lastResult);
+        if (intent == null) {
+            // For example a product number from EAN-13: search for it on the web.
+            intent = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, lastResult);
         }
         try {
             startActivity(intent);
@@ -677,10 +916,18 @@ public class MainActivity extends AppCompatActivity {
 
     private void setUpCreatePart() {
         setUpTypeMenu();
+        setUpErrorCorrectionMenu();
         buildForm();
 
-        saveQrButton.setOnClickListener(v -> saveQrLauncher.launch(getString(R.string.qr_file_name)));
-        shareQrButton.setOnClickListener(v -> shareQrImage());
+        saveQrButton.setOnClickListener(v -> {
+            pendingSave = FAMILY_QR;
+            saveImageLauncher.launch(getString(R.string.qr_file_name));
+        });
+        shareQrButton.setOnClickListener(v -> {
+            if (currentQr != null) {
+                shareImage(renderQrForExport(currentQr), getString(R.string.qr_file_name));
+            }
+        });
 
         // Keep the QR card square: as wide as the space allows, but at most MAX_QR_CARD_DP.
         int maxCardPx = Math.round(MAX_QR_CARD_DP * getResources().getDisplayMetrics().density);
@@ -689,6 +936,84 @@ public class MainActivity extends AppCompatActivity {
                         resizeSquare(qrCard, Math.min(right - left, maxCardPx)));
 
         generateQr();
+    }
+
+    // ---- Error correction level ----
+
+    private static final ErrorCorrectionLevel[] LEVELS = {
+            ErrorCorrectionLevel.L, ErrorCorrectionLevel.M, ErrorCorrectionLevel.Q, ErrorCorrectionLevel.H};
+    /** Share of the code that can be damaged and still be read (ISO/IEC 18004). */
+    private static final int[] LEVEL_PERCENT = {7, 15, 25, 30};
+
+    private void setUpErrorCorrectionMenu() {
+        NumberFormat numbers = NumberFormat.getIntegerInstance();
+        String[] items = new String[LEVELS.length];
+        for (int i = 0; i < LEVELS.length; i++) {
+            items[i] = getString(R.string.ec_item, LEVELS[i].name(), LEVEL_PERCENT[i],
+                    numbers.format(QrCapacity.maxBytes(LEVELS[i])));
+        }
+        ecDropdown.setSimpleItems(items);
+        ecDropdown.setOnItemClickListener((parent, view, position, id) -> {
+            userEcLevel = LEVELS[position];
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putString(PREF_EC_LEVEL, userEcLevel.name()).apply();
+            updateCapacityCounter();
+            generateQr();
+        });
+        showEcLevelInMenu();
+    }
+
+    /** Payment types use level M (their standards say so); everything else uses the user's choice. */
+    @NonNull
+    private ErrorCorrectionLevel effectiveEcLevel() {
+        return currentType.fixedEcLevel != null ? parseLevel(currentType.fixedEcLevel) : userEcLevel;
+    }
+
+    @NonNull
+    private static ErrorCorrectionLevel parseLevel(@Nullable String name) {
+        for (ErrorCorrectionLevel level : LEVELS) {
+            if (level.name().equals(name)) {
+                return level;
+            }
+        }
+        return ErrorCorrectionLevel.M;
+    }
+
+    private void showEcLevelInMenu() {
+        ErrorCorrectionLevel level = effectiveEcLevel();
+        int index = 1;
+        for (int i = 0; i < LEVELS.length; i++) {
+            if (LEVELS[i] == level) {
+                index = i;
+            }
+        }
+        // the text of the chosen item; false = don't filter the list
+        Object item = ecDropdown.getAdapter() != null ? ecDropdown.getAdapter().getItem(index) : null;
+        ecDropdown.setText(item != null ? item.toString() : level.name(), false);
+        boolean fixed = currentType.fixedEcLevel != null;
+        ecLayout.setEnabled(!fixed);
+        ecLayout.setHelperText(getString(fixed ? R.string.ec_fixed_payment : R.string.ec_helper));
+    }
+
+    /** Text field of the "Text" type: the counter shows the real space left in the QR code. */
+    private void updateCapacityCounter() {
+        FieldView fieldView = capacityField;
+        if (fieldView == null || fieldView.layout == null || fieldView.edit == null) {
+            return;
+        }
+        ErrorCorrectionLevel level = effectiveEcLevel();
+        QrCapacity.Usage usage = QrCapacity.measure(fieldView.edit.getText().toString(), level);
+        fieldView.layout.setCounterMaxLength(usage.max);
+        int helper = usage.unit == QrCapacity.Unit.DIGITS ? R.string.capacity_helper_digits
+                : usage.unit == QrCapacity.Unit.CHARACTERS ? R.string.capacity_helper_characters
+                : R.string.capacity_helper_bytes;
+        fieldView.layout.setHelperText(getString(helper, level.name()));
+    }
+
+    @NonNull
+    private String unitName(@NonNull QrCapacity.Unit unit) {
+        return getString(unit == QrCapacity.Unit.DIGITS ? R.string.unit_digits
+                : unit == QrCapacity.Unit.CHARACTERS ? R.string.unit_characters : R.string.unit_bytes);
     }
 
     // ---- QR type menu (drop-down with search) ----
@@ -739,6 +1064,7 @@ public class MainActivity extends AppCompatActivity {
         finishTypeSearch();
         if (changed) {
             buildForm();
+            showEcLevelInMenu();
             generateQr();
         }
     }
@@ -777,6 +1103,7 @@ public class MainActivity extends AppCompatActivity {
         cancelPendingWork();
         fieldsContainer.removeAllViews();
         fieldViews.clear();
+        capacityField = null;
         LayoutInflater inflater = getLayoutInflater();
         for (QrTypes.Field field : currentType.fields) {
             FieldView fieldView = new FieldView(field);
@@ -848,7 +1175,15 @@ public class MainActivity extends AppCompatActivity {
         if (field.helper != 0) {
             layout.setHelperText(getString(field.helper));
         }
-        if (field.maxLength > 0) {
+        if (field.qrCapacity) {
+            // Counts what the QR code really stores (bytes, or digits/characters for number-only
+            // and A-Z texts) against the real maximum for the chosen error correction level.
+            capacityField = fieldView;
+            edit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(7089)}); // never more fits
+            layout.setCounterEnabled(true);
+            layout.setLengthCounter(text ->
+                    text == null ? 0 : QrCapacity.measure(text.toString(), effectiveEcLevel()).used);
+        } else if (field.maxLength > 0) {
             edit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(field.maxLength)});
             layout.setCounterEnabled(true);
             layout.setCounterMaxLength(field.maxLength);
@@ -861,6 +1196,9 @@ public class MainActivity extends AppCompatActivity {
         // The text may have been shortened by the length limit of this field.
         formValues.put(field.key, edit.getText().toString());
 
+        if (field.qrCapacity) {
+            updateCapacityCounter();
+        }
         if (field.kind == QrTypes.Kind.DATETIME) {
             edit.setOnClickListener(v -> pickDateTime(fieldView));
             updateDateIcon(fieldView);
@@ -881,6 +1219,9 @@ public class MainActivity extends AppCompatActivity {
                 formValues.put(field.key, s.toString());
                 if (field.kind == QrTypes.Kind.DATETIME) {
                     updateDateIcon(fieldView);
+                }
+                if (field.qrCapacity) {
+                    updateCapacityCounter();
                 }
                 scheduleGenerate();
             }
@@ -1069,16 +1410,37 @@ public class MainActivity extends AppCompatActivity {
             showQr(null, null); // a required field is still empty
             return;
         }
+        ErrorCorrectionLevel level = effectiveEcLevel();
+        QrCapacity.Usage usage = QrCapacity.measure(payload, level);
         try {
-            showQr(encodeQr(payload), payload);
+            showQr(encodeQr(payload, level), payload);
+            showCapacity(usage, level);
         } catch (WriterException | IllegalArgumentException e) {
             showQr(null, null);
-            showFieldError(longestFieldKey(), R.string.error_too_long);
+            NumberFormat numbers = NumberFormat.getIntegerInstance();
+            showFieldError(longestFieldKey(), getString(R.string.error_too_long_level, level.name(),
+                    numbers.format(usage.used), numbers.format(usage.max), unitName(usage.unit)));
         }
     }
 
-    /** Shows the error under the field; while the user is typing in it, only after a short pause. */
+    /** "1,234 of 2,331 bytes (53 %) · version 27 · level M" under the code. */
+    private void showCapacity(@NonNull QrCapacity.Usage usage, @NonNull ErrorCorrectionLevel level) {
+        if (currentQr == null) {
+            return;
+        }
+        NumberFormat numbers = NumberFormat.getIntegerInstance();
+        int percent = usage.max > 0 ? (int) Math.ceil(usage.used * 100.0 / usage.max) : 0;
+        int version = (currentQr.getWidth() - 2 * QR_MARGIN - 17) / 4; // a version-v code is 4v+17 modules wide
+        qrCapacityText.setText(getString(R.string.qr_capacity, numbers.format(usage.used),
+                numbers.format(usage.max), unitName(usage.unit), percent, version, level.name()));
+    }
+
     private void showFieldError(@Nullable String key, @StringRes int message) {
+        showFieldError(key, getString(message));
+    }
+
+    /** Shows the error under the field; while the user is typing in it, only after a short pause. */
+    private void showFieldError(@Nullable String key, @NonNull String message) {
         FieldView target = null;
         for (FieldView fieldView : fieldViews) {
             if (fieldView.field.key.equals(key) && fieldView.layout != null) {
@@ -1086,11 +1448,11 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (target == null) {
-            toast(message);
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             return;
         }
         TextInputLayout layout = target.layout;
-        Runnable show = () -> layout.setError(getString(message));
+        Runnable show = () -> layout.setError(message);
         if (target.edit != null && target.edit.hasFocus()) {
             pendingErrorRunnable = show;
             mainHandler.postDelayed(show, ERROR_DELAY_MS);
@@ -1151,10 +1513,11 @@ public class MainActivity extends AppCompatActivity {
      * Plain ASCII text (most links) is encoded without a character-set marker, which every scanner reads.
      * Text with other characters (for example Czech letters) is encoded as UTF-8 and marked as such.
      */
-    private static BitMatrix encodeQr(@NonNull String text) throws WriterException {
+    private static BitMatrix encodeQr(@NonNull String text, @NonNull ErrorCorrectionLevel level)
+            throws WriterException {
         Map<EncodeHintType, Object> hints = new EnumMap<>(EncodeHintType.class);
-        hints.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M); // survives ~15 % damage
-        hints.put(EncodeHintType.MARGIN, 4); // the white border the QR standard asks for, in modules
+        hints.put(EncodeHintType.ERROR_CORRECTION, level); // L 7 %, M 15 %, Q 25 %, H 30 % may be damaged
+        hints.put(EncodeHintType.MARGIN, QR_MARGIN); // the white border the QR standard asks for, in modules
         if (!isAscii(text)) {
             hints.put(EncodeHintType.CHARACTER_SET, "UTF-8");
         }
@@ -1175,6 +1538,9 @@ public class MainActivity extends AppCompatActivity {
         boolean hasQr = matrix != null;
         qrContentBox.setVisibility(hasQr ? View.VISIBLE : View.GONE);
         qrContent.setText(hasQr ? payload : null);
+        if (!hasQr) {
+            qrCapacityText.setText(null);
+        }
         qrPlaceholder.setVisibility(hasQr ? View.GONE : View.VISIBLE);
         qrImage.setVisibility(hasQr ? View.VISIBLE : View.GONE);
         saveQrButton.setEnabled(hasQr);
@@ -1215,15 +1581,18 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Writes the PNG to the place the user picked in the "save as" screen (no storage permission needed). */
-    private void saveQrTo(@NonNull Uri uri) {
-        if (currentQr == null) {
+    private void saveImageTo(@NonNull Uri uri) {
+        Bitmap bitmap = pendingSave == FAMILY_BARCODE
+                ? renderBarcodeForExport()
+                : currentQr != null ? renderQrForExport(currentQr) : null;
+        if (bitmap == null) {
             return;
         }
         try (OutputStream out = getContentResolver().openOutputStream(uri)) {
             if (out == null) {
                 throw new IOException("No output stream for " + uri);
             }
-            renderQrForExport(currentQr).compress(Bitmap.CompressFormat.PNG, 100, out);
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
             toast(R.string.toast_saved);
         } catch (IOException | SecurityException e) {
             toast(R.string.error_save);
@@ -1231,18 +1600,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Saves the PNG into the app's cache and shares it through FileProvider (see AndroidManifest.xml). */
-    private void shareQrImage() {
-        if (currentQr == null) {
-            return;
-        }
+    private void shareImage(@NonNull Bitmap bitmap, @NonNull String fileName) {
         try {
             File folder = new File(getCacheDir(), "shared");
             if (!folder.isDirectory() && !folder.mkdirs()) {
                 throw new IOException("Cannot create " + folder);
             }
-            File file = new File(folder, getString(R.string.qr_file_name));
+            File file = new File(folder, fileName);
             try (OutputStream out = new FileOutputStream(file)) {
-                renderQrForExport(currentQr).compress(Bitmap.CompressFormat.PNG, 100, out);
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
             }
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
             Intent send = new Intent(Intent.ACTION_SEND)
@@ -1257,17 +1623,297 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // =====================================================================================
+    // Barcode creating part
+    // =====================================================================================
+
+    private int lastBarcodeCardWidth;
+
+    private void setUpBarcodePart() {
+        String[] names = new String[Barcodes.CREATE.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = Barcodes.CREATE.get(i).name();
+        }
+        barcodeFormatDropdown.setSimpleItems(names);
+        barcodeFormatDropdown.setText(barcodeSpec.name(), false); // false = don't filter the list
+        barcodeFormatDropdown.setOnItemClickListener((parent, view, position, id) -> {
+            barcodeSpec = Barcodes.CREATE.get(position);
+            applyBarcodeSpec();
+            generateBarcode();
+        });
+
+        applyBarcodeSpec();
+        barcodeInput.setText(barcodeText);
+        barcodeText = barcodeInput.getText().toString(); // the filters of the format may have changed it
+        barcodeInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                barcodeText = s.toString();
+                cancelBarcodeWork();
+                mainHandler.postDelayed(generateBarcodeRunnable, GENERATE_DELAY_MS);
+            }
+        });
+        barcodeInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                hideKeyboard();
+                barcodeInput.clearFocus();
+                return true;
+            }
+            return false;
+        });
+
+        saveBarcodeButton.setOnClickListener(v -> {
+            pendingSave = FAMILY_BARCODE;
+            saveImageLauncher.launch(getString(R.string.barcode_file_name));
+        });
+        shareBarcodeButton.setOnClickListener(v -> {
+            Bitmap bitmap = renderBarcodeForExport();
+            if (bitmap != null) {
+                shareImage(bitmap, getString(R.string.barcode_file_name));
+            }
+        });
+
+        // Card: as wide as the space allows, at most MAX_BARCODE_CARD_DP; redrawn sharp for its width.
+        int maxCardPx = Math.round(MAX_BARCODE_CARD_DP * getResources().getDisplayMetrics().density);
+        findViewById(R.id.barcode_frame).addOnLayoutChangeListener(
+                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    int width = Math.min(right - left, maxCardPx);
+                    resizeView(barcodeCard, width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (width > 0 && width != lastBarcodeCardWidth) {
+                        lastBarcodeCardWidth = width;
+                        v.post(() -> showBarcode(currentBarcode, currentBarcodeContent, currentBarcodeSpec));
+                    }
+                });
+
+        generateBarcode();
+    }
+
+    /** Keyboard, length limit, capitals and help text for the chosen barcode type. */
+    private void applyBarcodeSpec() {
+        Barcodes.Spec spec = barcodeSpec;
+        barcodeInputLayout.setHelperText(getString(spec.helper));
+        List<InputFilter> filters = new ArrayList<>();
+        if (spec.maxLength > 0) {
+            filters.add(new InputFilter.LengthFilter(spec.maxLength));
+        }
+        if (spec.upperCase) {
+            filters.add(new InputFilter.AllCaps());
+        }
+        barcodeInput.setFilters(filters.toArray(new InputFilter[0]));
+        barcodeInputLayout.setCounterEnabled(spec.maxLength > 0);
+        if (spec.maxLength > 0) {
+            barcodeInputLayout.setCounterMaxLength(spec.maxLength);
+        }
+        int inputType;
+        if (spec.digitsOnly) {
+            inputType = InputType.TYPE_CLASS_NUMBER;
+        } else if (spec.twoD) {
+            inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                    | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES;
+        } else if (spec.upperCase) {
+            inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+                    | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+        } else {
+            inputType = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+        }
+        barcodeInput.setInputType(inputType);
+        if (spec.twoD) {
+            barcodeInput.setMaxLines(6);
+        }
+        // Run the new filters over the text that is already there (e.g. capitals for Code 39).
+        barcodeInput.setText(barcodeInput.getText().toString());
+        barcodeInput.setSelection(barcodeInput.getText().length());
+    }
+
+    private void cancelBarcodeWork() {
+        mainHandler.removeCallbacks(generateBarcodeRunnable);
+        if (pendingBarcodeErrorRunnable != null) {
+            mainHandler.removeCallbacks(pendingBarcodeErrorRunnable);
+            pendingBarcodeErrorRunnable = null;
+        }
+    }
+
+    private void generateBarcode() {
+        cancelBarcodeWork();
+        if (barcodeInputLayout.getError() != null) {
+            barcodeInputLayout.setError(null);
+            barcodeInputLayout.setErrorEnabled(false);
+        }
+        String input = barcodeText;
+        if (input.trim().isEmpty()) {
+            showBarcode(null, null, null);
+            return;
+        }
+        Barcodes.Spec spec = barcodeSpec;
+        try {
+            String content = Barcodes.prepare(spec, input);
+            showBarcode(Barcodes.encode(spec, content), content, spec);
+        } catch (Barcodes.InputException e) {
+            showBarcode(null, null, null);
+            showBarcodeError(barcodeErrorText(e));
+        } catch (WriterException e) {
+            showBarcode(null, null, null);
+            showBarcodeError(getString(R.string.barcode_error_too_long));
+        }
+    }
+
+    @NonNull
+    private String barcodeErrorText(@NonNull Barcodes.InputException e) {
+        switch (e.reason) {
+            case Barcodes.DIGITS_ONLY:
+                return getString(R.string.barcode_error_digits);
+            case Barcodes.LENGTH: {
+                String[] lengths = e.detail.split("/");
+                return getString(R.string.barcode_error_length, lengths[0], lengths[lengths.length - 1]);
+            }
+            case Barcodes.MIN_LENGTH:
+                return getString(R.string.barcode_error_min_length, e.detail);
+            case Barcodes.CHECK_DIGIT:
+                return getString(R.string.barcode_error_check_digit, e.detail);
+            case Barcodes.NUMBER_SYSTEM:
+                return getString(R.string.barcode_error_upce_system);
+            case Barcodes.EVEN_LENGTH:
+                return getString(R.string.barcode_error_even);
+            case Barcodes.CHARACTER:
+                return getString(R.string.barcode_error_character, e.detail);
+            default:
+                return getString(R.string.barcode_error_too_long);
+        }
+    }
+
+    /** Like the QR form: while typing, the error appears only after a short pause. */
+    private void showBarcodeError(@NonNull String message) {
+        Runnable show = () -> barcodeInputLayout.setError(message);
+        if (barcodeInput.hasFocus()) {
+            pendingBarcodeErrorRunnable = show;
+            mainHandler.postDelayed(show, ERROR_DELAY_MS);
+        } else {
+            show.run();
+        }
+    }
+
+    private void showBarcode(@Nullable BitMatrix matrix, @Nullable String content, @Nullable Barcodes.Spec spec) {
+        currentBarcode = matrix;
+        currentBarcodeContent = content;
+        currentBarcodeSpec = spec;
+        boolean has = matrix != null && content != null && spec != null;
+        barcodePlaceholder.setVisibility(has ? View.GONE : View.VISIBLE);
+        barcodeImage.setVisibility(has ? View.VISIBLE : View.GONE);
+        saveBarcodeButton.setEnabled(has);
+        shareBarcodeButton.setEnabled(has);
+        barcodeCard.setCardBackgroundColor(has
+                ? Color.WHITE
+                : MaterialColors.getColor(barcodeCard, com.google.android.material.R.attr.colorSurfaceContainerHigh));
+        // "Encoded: 5901234123457" when the check digit was added or the text was changed.
+        boolean changed = has && !content.equals(barcodeText);
+        barcodeInfo.setVisibility(changed ? View.VISIBLE : View.GONE);
+        barcodeInfo.setText(changed ? getString(R.string.barcode_encoded, content) : null);
+        if (!has) {
+            barcodeImage.setImageDrawable(null);
+            return;
+        }
+        // Drawn pixel for pixel for the space on screen, so bars and text stay sharp.
+        int available = barcodeCard.getWidth() - barcodeImage.getPaddingLeft() - barcodeImage.getPaddingRight();
+        if (available <= 0) {
+            available = 600;
+        }
+        Bitmap bitmap = renderBarcode(matrix, content, spec, available, false);
+        barcodeImage.setScaleType(bitmap.getWidth() > available
+                ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER);
+        BitmapDrawable drawable = new BitmapDrawable(getResources(), bitmap);
+        drawable.setFilterBitmap(bitmap.getWidth() > available); // smooth only when it must shrink
+        barcodeImage.setImageDrawable(drawable);
+    }
+
+    @Nullable
+    private Bitmap renderBarcodeForExport() {
+        if (currentBarcode == null || currentBarcodeContent == null || currentBarcodeSpec == null) {
+            return null;
+        }
+        return renderBarcode(currentBarcode, currentBarcodeContent, currentBarcodeSpec, EXPORT_SIZE_PX, true);
+    }
+
+    /**
+     * Draws a barcode black on white. Linear barcodes get tall bars, a quiet zone left and right and
+     * their text underneath; 2D symbols get a white border. atLeast = true: at least targetWidth pixels
+     * wide (for the PNG), false: at most targetWidth if possible (for the screen).
+     */
+    @NonNull
+    private static Bitmap renderBarcode(@NonNull BitMatrix matrix, @NonNull String content,
+                                        @NonNull Barcodes.Spec spec, int targetWidth, boolean atLeast) {
+        if (spec.twoD) {
+            int quiet = Barcodes.MATRIX_QUIET_ZONE;
+            int modulesWide = matrix.getWidth() + 2 * quiet;
+            int scale = moduleScale(targetWidth, modulesWide, atLeast);
+            int width = modulesWide * scale;
+            int height = (matrix.getHeight() + 2 * quiet) * scale;
+            return toBitmap(Barcodes.toPixels(matrix, scale, scale, quiet, quiet), width, height);
+        }
+        int quiet = Barcodes.LINEAR_QUIET_ZONE;
+        int modulesWide = matrix.getWidth() + 2 * quiet;
+        int scale = moduleScale(targetWidth, modulesWide, atLeast);
+        int width = modulesWide * scale;
+        int barHeight = Math.round(Math.min(modulesWide * Barcodes.LINEAR_HEIGHT_RATIO, 80f) * scale);
+        int[] bars = Barcodes.toPixels(matrix, scale, barHeight, quiet, 0); // the 1-row matrix, made tall
+
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.BLACK);
+        paint.setTypeface(Typeface.MONOSPACE);
+        paint.setTextAlign(Paint.Align.CENTER);
+        float textSize = Math.min(width * 0.08f, 12f * scale);
+        paint.setTextSize(textSize);
+        while (textSize > 6f && paint.measureText(content) > width * 0.92f) {
+            textSize *= 0.9f;
+            paint.setTextSize(textSize);
+        }
+        Paint.FontMetrics metrics = paint.getFontMetrics();
+        int pad = 4 * scale;
+        int gap = Math.round(textSize * 0.25f);
+        int textHeight = Math.round(metrics.descent - metrics.ascent);
+        int height = pad + barHeight + gap + textHeight + pad;
+
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(Color.WHITE);
+        bitmap.setPixels(bars, 0, width, 0, pad, width, barHeight);
+        new Canvas(bitmap).drawText(content, width / 2f, pad + barHeight + gap - metrics.ascent, paint);
+        return bitmap;
+    }
+
+    private static int moduleScale(int targetWidth, int modules, boolean atLeast) {
+        int scale = atLeast ? (int) Math.ceil((double) targetWidth / modules) : targetWidth / modules;
+        return Math.max(1, scale);
+    }
+
+    private static Bitmap toBitmap(@NonNull int[] pixels, int width, int height) {
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        bitmap.setPixels(pixels, 0, width, 0, 0, width, height);
+        return bitmap;
+    }
+
+    // =====================================================================================
     // Small helpers
     // =====================================================================================
 
     /** Makes the view a square of the given size (only when the size really changes). */
     private static void resizeSquare(@NonNull View view, int side) {
+        resizeView(view, side, side);
+    }
+
+    /** Sets the view's size; height can also be ViewGroup.LayoutParams.WRAP_CONTENT. */
+    private static void resizeView(@NonNull View view, int width, int height) {
         ViewGroup.LayoutParams params = view.getLayoutParams();
-        if (side <= 0 || (params.width == side && params.height == side)) {
+        if (width <= 0 || (params.width == width && params.height == height)) {
             return;
         }
-        params.width = side;
-        params.height = side;
+        params.width = width;
+        params.height = height;
         // Not allowed in the middle of a layout pass, so do it right after.
         view.post(view::requestLayout);
     }

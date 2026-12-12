@@ -46,6 +46,25 @@
             android:layout_height="wrap_content"
             android:orientation="vertical" />
 
+        <!-- Error correction level L / M / Q / H (remembered for the next start). -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/ec_layout"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="@string/ec_hint"
+            app:helperText="@string/ec_helper"
+            app:startIconDrawable="@drawable/ic_error_correction">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/ec_dropdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none"
+                android:saveEnabled="false" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <!-- The card is kept square in MainActivity: as wide as the space allows, at most 360dp. -->
         <FrameLayout
             android:id="@+id/qr_frame"
@@ -134,6 +153,16 @@
             android:layout_marginTop="20dp"
             android:orientation="vertical"
             android:visibility="gone">
+
+            <!-- How full the code is, e.g. "1,234 of 2,331 bytes (53 %) · version 27 · level M" -->
+            <TextView
+                android:id="@+id/qr_capacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceBodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
             <TextView
                 android:layout_width="wrap_content"

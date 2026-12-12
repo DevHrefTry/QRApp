@@ -57,6 +57,8 @@ public final class QrTypes {
         public int maxLength;
         public int[] choiceLabels = new int[0];
         public String[] choiceValues = new String[0];
+        /** The counter shows how much of the QR code's real capacity is used (see QrCapacity). */
+        public boolean qrCapacity;
 
         Field(String key, @StringRes int label, Kind kind) {
             this.key = key;
@@ -82,6 +84,11 @@ public final class QrTypes {
         Field choices(int[] labels, String[] values) {
             choiceLabels = labels;
             choiceValues = values;
+            return this;
+        }
+
+        Field qrCapacity() {
+            qrCapacity = true;
             return this;
         }
     }
@@ -121,6 +128,9 @@ public final class QrTypes {
         public final String keywords;
         public final List<Field> fields;
         private final Builder builder;
+        /** "M" for payment codes, whose standards set the error correction level; null = user's choice. */
+        @Nullable
+        public String fixedEcLevel;
 
         Type(String id, @StringRes int label, @DrawableRes int icon, String keywords,
              List<Field> fields, Builder builder) {
@@ -130,6 +140,11 @@ public final class QrTypes {
             this.keywords = keywords;
             this.fields = Collections.unmodifiableList(fields);
             this.builder = builder;
+        }
+
+        Type fixedEcLevel(String level) {
+            fixedEcLevel = level;
+            return this;
         }
 
         /**
@@ -206,7 +221,7 @@ public final class QrTypes {
             new Type("text", R.string.type_text, R.drawable.ic_type_text,
                     "text plain note any poznamka libovolny",
                     Collections.singletonList(
-                            new Field("text", R.string.create_input_hint, Kind.TEXT_MULTI).max(1000)),
+                            new Field("text", R.string.create_input_hint, Kind.TEXT_MULTI).qrCapacity()),
                     v -> v.get("text").trim().isEmpty() ? null : v.get("text")),
 
             new Type("url", R.string.type_url, R.drawable.ic_type_url,
@@ -333,7 +348,8 @@ public final class QrTypes {
                             new Field("payment_message", R.string.field_payment_message, Kind.TEXT).max(60),
                             new Field("recipient", R.string.field_recipient, Kind.NAME).max(35)),
                     v -> QrPayloads.spayd("account", v.get("account"), "amount", v.get("amount"),
-                            "vs", v.get("vs"), v.get("payment_message"), v.get("recipient"))),
+                            "vs", v.get("vs"), v.get("payment_message"), v.get("recipient")))
+                    .fixedEcLevel("M"),
 
             new Type("epc", R.string.type_epc, R.drawable.ic_type_epc,
                     "sepa epc girocode euro eur iban payment bank transfer platba prevod",
@@ -344,7 +360,8 @@ public final class QrTypes {
                             new Field("amount", R.string.field_amount_eur, Kind.DECIMAL).helper(R.string.helper_amount),
                             new Field("payment_message", R.string.field_payment_message, Kind.TEXT).max(140)),
                     v -> QrPayloads.epc("recipient", v.get("recipient"), "iban", v.get("iban"), "bic",
-                            v.get("bic"), "amount", v.get("amount"), "payment_message", v.get("payment_message"))),
+                            v.get("bic"), "amount", v.get("amount"), "payment_message", v.get("payment_message")))
+                    .fixedEcLevel("M"),
 
             new Type("bitcoin", R.string.type_bitcoin, R.drawable.ic_type_bitcoin,
                     "bitcoin btc crypto kryptomena payment platba",

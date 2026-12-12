@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phones in portrait (narrower than 600dp): one part at a time, switched by the buttons at the top.
+<!-- Phones in portrait (narrower than 600dp): one page at a time, picked in the bottom bar
+     (Scan QR, Create QR, Scan barcode, Create barcode).
      Wider screens (tablets, phones in landscape) use layout-w600dp/activity_main.xml instead. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -15,39 +16,12 @@
         android:layout_height="?attr/actionBarSize"
         app:title="@string/app_name" />
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/toggle_mode"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        app:selectionRequired="true"
-        app:singleSelection="true">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_mode_scan"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/mode_scan"
-            app:icon="@drawable/ic_qr_scan" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_mode_create"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/mode_create"
-            app:icon="@drawable/ic_qr_create" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!-- One scan page for both QR codes and barcodes: MainActivity switches what it looks for. -->
         <include
             android:id="@+id/panel_scan"
             layout="@layout/panel_scan"
@@ -59,5 +33,20 @@
             layout="@layout/panel_create"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <include
+            android:id="@+id/panel_barcode_create"
+            layout="@layout/panel_barcode_create"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
     </FrameLayout>
+
+    <!-- labelMaxLines 2: longer names like "Create barcode" may wrap instead of being cut. -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/navigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:labelMaxLines="2"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/nav_pages" />
 </LinearLayout>

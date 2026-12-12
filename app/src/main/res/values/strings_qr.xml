@@ -2,16 +2,14 @@
 <!-- English texts of the QR app (default for every phone language except Czech).
      Czech texts are in values-cs/strings_qr.xml. The app name stays in your own strings.xml (app_name). -->
 <resources>
-    <string name="mode_scan">Scan</string>
-    <string name="mode_create">Create</string>
 
     <string name="scan_hint">Point the camera at a QR code</string>
     <string name="scan_result_title">Scanned text</string>
     <string name="camera_preview_description">Camera preview</string>
-    <string name="camera_permission_text">To scan QR codes, the app needs access to the camera.</string>
+    <string name="camera_permission_text">To scan QR codes and barcodes, the app needs access to the camera.</string>
     <string name="camera_permission_button">Allow camera</string>
     <string name="camera_permission_settings">Open settings</string>
-    <string name="no_camera_text">This device has no camera. You can still scan a QR code from a picture.</string>
+    <string name="no_camera_text">This device has no camera. You can still scan a code from a picture.</string>
 
     <string name="action_copy">Copy</string>
     <string name="action_open">Open</string>
@@ -28,11 +26,11 @@
     <string name="share_chooser_title">Share via</string>
 
     <string name="toast_copied">Copied to clipboard</string>
-    <string name="toast_saved">QR code saved</string>
+    <string name="toast_saved">Picture saved</string>
     <string name="error_too_long">The text is too long for a QR code.</string>
     <string name="error_no_qr_in_image">No QR code found in the picture.</string>
     <string name="error_image_load">The picture could not be loaded.</string>
-    <string name="error_save">The QR code could not be saved.</string>
+    <string name="error_save">The picture could not be saved.</string>
     <string name="error_no_app">No app can open this.</string>
 
     <!-- QR types (Create part). The search also finds the words in QrTypes.java, in English and Czech. -->
@@ -135,4 +133,56 @@
     <string name="error_longitude">Longitude must be between -180 and 180</string>
     <string name="error_date">Pick a date and time</string>
     <string name="error_end_before_start">The end is before the start</string>
+    <!-- Pages (bottom bar on phones, side rail on tablets) -->
+    <string name="nav_scan_qr">Scan QR</string>
+    <string name="nav_create_qr">Create QR</string>
+    <string name="nav_scan_barcode">Scan barcode</string>
+    <string name="nav_create_barcode">Create barcode</string>
+    <string name="nav_family_qr">QR codes</string>
+    <string name="nav_family_barcode">Barcodes</string>
+
+    <!-- Barcode scanning -->
+    <string name="scan_hint_barcode">Point the camera at a barcode, bars upright</string>
+    <string name="error_no_barcode_in_image">No barcode found in the picture.</string>
+    <string name="action_search">Search</string>
+
+    <!-- Barcode creating -->
+    <string name="barcode_format_hint">Barcode type</string>
+    <string name="barcode_input_hint">Content</string>
+    <string name="barcode_placeholder">Choose the type and enter the content; the barcode appears automatically</string>
+    <string name="barcode_image_description">Generated barcode</string>
+    <string name="barcode_file_name">barcode.png</string>
+    <string name="barcode_help_code128">Letters without accents, digits and symbols, up to 80 characters</string>
+    <string name="barcode_help_ean13">12 digits (the check digit is added for you) or all 13 digits</string>
+    <string name="barcode_help_ean8">7 digits (the check digit is added for you) or all 8 digits</string>
+    <string name="barcode_help_upca">11 digits (the check digit is added for you) or all 12 digits</string>
+    <string name="barcode_help_upce">7 digits starting with 0 or 1 (the check digit is added for you) or all 8</string>
+    <string name="barcode_help_code39" formatted="false">Capital letters A–Z, digits, space and - . $ / + %, up to 80 characters</string>
+    <string name="barcode_help_code93">Letters without accents, digits and symbols, up to 80 characters</string>
+    <string name="barcode_help_codabar">Digits and - $ : / . + ; it may start and end with A, B, C or D</string>
+    <string name="barcode_help_itf">An even number of digits, at least 6 (e.g. ITF-14 on shipping boxes)</string>
+    <string name="barcode_help_2d">Any text, accents too. Data Matrix, Aztec and PDF417 are 2D codes.</string>
+    <string name="barcode_error_digits">Enter digits only</string>
+    <string name="barcode_error_length">Enter %1$s or %2$s digits</string>
+    <string name="barcode_error_min_length">Enter at least %1$s digits</string>
+    <string name="barcode_error_check_digit">Wrong check digit: the last digit should be %1$s</string>
+    <string name="barcode_error_upce_system">UPC-E must start with 0 or 1</string>
+    <string name="barcode_error_even">ITF needs an even number of digits (add a 0 at the start)</string>
+    <string name="barcode_error_character">This barcode type can’t contain “%1$s”</string>
+    <string name="barcode_error_too_long">Too long for this barcode type</string>
+    <string name="barcode_encoded">Encoded: %1$s</string>
+
+    <!-- QR error correction and capacity -->
+    <string name="ec_hint">Error correction</string>
+    <string name="ec_helper">A higher level survives more damage, but holds less data and is denser</string>
+    <string name="ec_fixed_payment">Payment codes always use level M, as their specification requires</string>
+    <string name="ec_item">%1$s · restores %2$d%% · max %3$s bytes</string>
+    <string name="qr_capacity">%1$s of %2$s %3$s (%4$d%%) · version %5$d · level %6$s</string>
+    <string name="unit_bytes">bytes</string>
+    <string name="unit_digits">digits</string>
+    <string name="unit_characters">characters</string>
+    <string name="capacity_helper_bytes">Counted in bytes at level %1$s: accented letters take 2, emoji usually 4</string>
+    <string name="capacity_helper_digits">Digits only: fits the most (level %1$s)</string>
+    <string name="capacity_helper_characters">Only A–Z, 0–9, space and $ %% * + - . / : fits more (level %1$s)</string>
+    <string name="error_too_long_level">Too long for a QR code at level %1$s: %2$s of max. %3$s %4$s. Shorten it or choose a lower level.</string>
 </resources>

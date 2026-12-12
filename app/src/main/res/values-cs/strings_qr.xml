@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Czech texts of the QR app (used when the phone is set to Czech). -->
 <resources>
-    <string name="mode_scan">Skenovat</string>
-    <string name="mode_create">Vytvořit</string>
 
     <string name="scan_hint">Namiřte fotoaparát na QR kód</string>
     <string name="scan_result_title">Naskenovaný text</string>
     <string name="camera_preview_description">Náhled fotoaparátu</string>
-    <string name="camera_permission_text">Pro skenování QR kódů potřebuje aplikace přístup k fotoaparátu.</string>
+    <string name="camera_permission_text">Pro skenování QR a čárových kódů potřebuje aplikace přístup k fotoaparátu.</string>
     <string name="camera_permission_button">Povolit fotoaparát</string>
     <string name="camera_permission_settings">Otevřít nastavení</string>
-    <string name="no_camera_text">Toto zařízení nemá fotoaparát. QR kód můžete načíst z obrázku.</string>
+    <string name="no_camera_text">Toto zařízení nemá fotoaparát. Kód můžete načíst z obrázku.</string>
 
     <string name="action_copy">Kopírovat</string>
     <string name="action_open">Otevřít</string>
@@ -27,11 +25,11 @@
     <string name="share_chooser_title">Sdílet přes</string>
 
     <string name="toast_copied">Zkopírováno do schránky</string>
-    <string name="toast_saved">QR kód je uložený</string>
+    <string name="toast_saved">Obrázek je uložený</string>
     <string name="error_too_long">Text je pro QR kód příliš dlouhý.</string>
     <string name="error_no_qr_in_image">Na obrázku se nepodařilo najít QR kód.</string>
     <string name="error_image_load">Obrázek se nepodařilo načíst.</string>
-    <string name="error_save">QR kód se nepodařilo uložit.</string>
+    <string name="error_save">Obrázek se nepodařilo uložit.</string>
     <string name="error_no_app">Žádná aplikace to neumí otevřít.</string>
 
     <!-- Typy QR kódů (část Vytvořit). Hledání najde i slova z QrTypes.java, česky i anglicky. -->
@@ -134,4 +132,56 @@
     <string name="error_longitude">Zeměpisná délka musí být mezi -180 a 180</string>
     <string name="error_date">Vyberte datum a čas</string>
     <string name="error_end_before_start">Konec je před začátkem</string>
+    <!-- Stránky (dolní lišta na telefonu, boční lišta na tabletu) -->
+    <string name="nav_scan_qr">Skenovat QR</string>
+    <string name="nav_create_qr">Vytvořit QR</string>
+    <string name="nav_scan_barcode">Skenovat čárový kód</string>
+    <string name="nav_create_barcode">Vytvořit čárový kód</string>
+    <string name="nav_family_qr">QR kódy</string>
+    <string name="nav_family_barcode">Čárové kódy</string>
+
+    <!-- Skenování čárových kódů -->
+    <string name="scan_hint_barcode">Namiřte fotoaparát na čárový kód, čárami nahoru</string>
+    <string name="error_no_barcode_in_image">Na obrázku se nepodařilo najít čárový kód.</string>
+    <string name="action_search">Hledat</string>
+
+    <!-- Vytváření čárových kódů -->
+    <string name="barcode_format_hint">Typ čárového kódu</string>
+    <string name="barcode_input_hint">Obsah</string>
+    <string name="barcode_placeholder">Vyberte typ a zadejte obsah, čárový kód se vytvoří automaticky</string>
+    <string name="barcode_image_description">Vytvořený čárový kód</string>
+    <string name="barcode_file_name">carovy-kod.png</string>
+    <string name="barcode_help_code128">Písmena bez diakritiky, číslice a znaky, nejvýš 80 znaků</string>
+    <string name="barcode_help_ean13">12 číslic (kontrolní číslice se doplní sama) nebo všech 13 číslic</string>
+    <string name="barcode_help_ean8">7 číslic (kontrolní číslice se doplní sama) nebo všech 8 číslic</string>
+    <string name="barcode_help_upca">11 číslic (kontrolní číslice se doplní sama) nebo všech 12 číslic</string>
+    <string name="barcode_help_upce">7 číslic začínajících 0 nebo 1 (kontrolní číslice se doplní sama) nebo všech 8</string>
+    <string name="barcode_help_code39" formatted="false">Velká písmena A–Z, číslice, mezera a - . $ / + %, nejvýš 80 znaků</string>
+    <string name="barcode_help_code93">Písmena bez diakritiky, číslice a znaky, nejvýš 80 znaků</string>
+    <string name="barcode_help_codabar">Číslice a - $ : / . + ; může začínat a končit písmenem A, B, C nebo D</string>
+    <string name="barcode_help_itf">Sudý počet číslic, aspoň 6 (např. ITF-14 na přepravních krabicích)</string>
+    <string name="barcode_help_2d">Libovolný text i s diakritikou. Data Matrix, Aztec a PDF417 jsou 2D kódy.</string>
+    <string name="barcode_error_digits">Zadejte jen číslice</string>
+    <string name="barcode_error_length">Zadejte %1$s nebo %2$s číslic</string>
+    <string name="barcode_error_min_length">Zadejte aspoň %1$s číslic</string>
+    <string name="barcode_error_check_digit">Chybná kontrolní číslice: poslední číslice má být %1$s</string>
+    <string name="barcode_error_upce_system">UPC-E musí začínat 0 nebo 1</string>
+    <string name="barcode_error_even">ITF potřebuje sudý počet číslic (přidejte na začátek 0)</string>
+    <string name="barcode_error_character">Tento typ čárového kódu nemůže obsahovat „%1$s“</string>
+    <string name="barcode_error_too_long">Pro tento typ čárového kódu je to příliš dlouhé</string>
+    <string name="barcode_encoded">Zakódováno: %1$s</string>
+
+    <!-- Oprava chyb a kapacita QR kódu -->
+    <string name="ec_hint">Oprava chyb</string>
+    <string name="ec_helper">Vyšší úroveň vydrží větší poškození, ale pojme méně dat a je hustší</string>
+    <string name="ec_fixed_payment">Platební kódy používají vždy úroveň M, jak předepisuje jejich specifikace</string>
+    <string name="ec_item">%1$s · obnoví %2$d %% · max. %3$s bajtů</string>
+    <string name="qr_capacity">%1$s z %2$s %3$s (%4$d %%) · verze %5$d · úroveň %6$s</string>
+    <string name="unit_bytes">bajtů</string>
+    <string name="unit_digits">číslic</string>
+    <string name="unit_characters">znaků</string>
+    <string name="capacity_helper_bytes">Počítá se v bajtech, úroveň %1$s: písmena s diakritikou zaberou 2, emoji obvykle 4</string>
+    <string name="capacity_helper_digits">Jen číslice: vejde se jich nejvíc (úroveň %1$s)</string>
+    <string name="capacity_helper_characters">Jen A–Z, 0–9, mezera a $ %% * + - . / : se vejde víc (úroveň %1$s)</string>
+    <string name="error_too_long_level">Pro QR kód s úrovní %1$s je to příliš dlouhé: %2$s z max. %3$s %4$s. Zkraťte text nebo zvolte nižší úroveň.</string>
 </resources>

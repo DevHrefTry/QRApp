@@ -241,7 +241,7 @@ public final class QrPayloads {
         addIfPresent(lines, "URL:", website.trim().isEmpty() ? "" : url(website));
         addIfPresent(lines, "NOTE:", vEsc(note.trim()));
         lines.add("END:VCARD");
-        return String.join("\r\n", lines);
+        return join("\r\n", lines);
     }
 
     /**
@@ -274,7 +274,7 @@ public final class QrPayloads {
         addIfPresent(address, "", (zip.trim() + " " + city.trim()).trim());
         addIfPresent(address, "", country.trim());
         if (!address.isEmpty()) {
-            sb.append("ADR:").append(meEsc(String.join(", ", address))).append(';');
+            sb.append("ADR:").append(meEsc(join(", ", address))).append(';');
         }
         if (!website.trim().isEmpty()) {
             sb.append("URL:").append(meEsc(url(website))).append(';');
@@ -313,7 +313,7 @@ public final class QrPayloads {
         addIfPresent(lines, "LOCATION:", vEsc(location.trim()));
         addIfPresent(lines, "DESCRIPTION:", vEsc(description.trim()));
         lines.add("END:VEVENT");
-        return String.join("\r\n", lines);
+        return join("\r\n", lines);
     }
 
     private static String iCalDate(String field, String value) throws FieldException {
@@ -395,7 +395,7 @@ public final class QrPayloads {
         while (lines.get(lines.size() - 1).isEmpty()) {
             lines.remove(lines.size() - 1); // nothing after the last filled line
         }
-        String payload = String.join("\n", lines);
+        String payload = join("\n", lines);
         if (payload.getBytes(StandardCharsets.UTF_8).length > 331) {
             throw new FieldException(textField, TOO_LONG);
         }
@@ -577,6 +577,18 @@ public final class QrPayloads {
             sb.append('0');
         }
         return sb.append(digits).toString();
+    }
+
+    /** Like String.join, which needs Android 8; this works on Android 7 too. */
+    static String join(String separator, List<String> parts) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.size(); i++) {
+            if (i > 0) {
+                sb.append(separator);
+            }
+            sb.append(parts.get(i));
+        }
+        return sb.toString();
     }
 
     private static void addIfPresent(List<String> lines, String prefix, String value) {
