@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Phones in portrait (narrower than 600dp): one page at a time, picked in the bottom bar
-     (Scan QR, Create QR, Scan barcode, Create barcode).
+     (Scan QR, Create QR, Scan barcode, Create barcode, History).
      Wider screens (tablets, phones in landscape) use layout-w600dp/activity_main.xml instead. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -39,14 +39,22 @@
             layout="@layout/panel_barcode_create"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <include
+            android:id="@+id/panel_history"
+            layout="@layout/panel_history"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 
-    <!-- labelMaxLines 2: longer names like "Create barcode" may wrap instead of being cut. -->
+    <!-- labelMaxLines 3: longer names like "Vytvořit čárový kód" wrap instead of being cut,
+         also on narrow phones and with large text. -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/navigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:labelMaxLines="2"
+        app:labelMaxLines="3"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/nav_pages" />
 </LinearLayout>

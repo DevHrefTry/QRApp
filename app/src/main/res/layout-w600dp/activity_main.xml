@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Screens 600dp and wider (tablets, phones in landscape): a side rail picks QR codes or barcodes,
-     and scanning and creating are shown side by side. -->
+<!-- Screens 600dp and wider (tablets, phones in landscape): a side rail picks QR codes, barcodes
+     or the history. For codes, scanning and creating are shown side by side; the history uses the whole width. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
@@ -37,6 +37,7 @@
             android:layout_weight="1" />
 
         <FrameLayout
+            android:id="@+id/create_container"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -54,5 +55,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
         </FrameLayout>
+
+        <include
+            android:id="@+id/panel_history"
+            layout="@layout/panel_history"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>

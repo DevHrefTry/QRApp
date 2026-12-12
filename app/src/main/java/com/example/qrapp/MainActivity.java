@@ -31,6 +31,7 @@ import android.text.method.DigitsKeyListener;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -62,6 +63,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
@@ -112,18 +114,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * One screen with four pages:
+ * One screen with five pages:
  *  - Scan QR:        live camera (CameraX) + QR decoding (ZXing), or decoding a picture from the gallery.
  *  - Create QR:      choose a QR type (text, link, Wi-Fi, contact, payment, ...; see QrTypes), fill in
  *                    its fields and the error correction level -> QR code, saved as PNG or shared.
  *  - Scan barcode:   the same camera, looking for EAN, UPC, Code 128, Data Matrix, ... (see Barcodes).
  *  - Create barcode: barcode type + content -> barcode, saved as PNG or shared.
+ *  - History:        scanned and created codes, kept in SQLite (see HistoryPage and HistoryStore).
  *
  * Phones in portrait show one page at a time, picked in the bottom bar.
- * Screens 600dp and wider (tablets, phones in landscape) have a side rail with "QR code" and
- * "Barcode" and show scanning and creating side by side (res/layout-w600dp/activity_main.xml).
+ * Screens 600dp and wider (tablets, phones in landscape) have a side rail with "QR codes",
+ * "Barcodes" and "History" and show scanning and creating side by side (res/layout-w600dp/activity_main.xml).
  */
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements HistoryPage.Host {
 
     private static final String KEY_MODE = "mode";
     private static final String KEY_PERMISSION_ASKED = "permission_asked";
@@ -135,6 +138,10 @@ public class MainActivity extends AppCompatActivity {
     private static final String KEY_BARCODE_FORMAT = "barcode_format";
     private static final String KEY_BARCODE_TEXT = "barcode_text";
     private static final String KEY_PENDING_SAVE = "pending_save";
+    private static final String KEY_HISTORY_SHOWN = "history_shown";
+    private static final String KEY_HISTORY_KIND = "history_kind";
+    private static final String KEY_RECORDED_QR = "recorded_qr";
+    private static final String KEY_RECORDED_BARCODE = "recorded_barcode";
 
     private static final String PREFS = "settings";
     private static final String PREF_EC_LEVEL = "qr_error_correction";
@@ -158,11 +165,18 @@ public class MainActivity extends AppCompatActivity {
     private static final long ERROR_DELAY_MS = 900;
 
     // ---- Views ----
-    /** Bottom bar with 4 pages (phones) or side rail with QR code / Barcode (wide screens). */
+    /** Bottom bar with 5 pages (phones) or side rail with QR codes / Barcodes / History (wide screens). */
     private NavigationBarView navigation;
     private View panelScan;
     private View panelCreate;
     private View panelBarcodeCreate;
+    private View panelHistory;
+    /** Wide screens only: the column with the two create panels (hidden while the history is shown). */
+    @Nullable
+    private View createContainer;
+    @Nullable
+    private MenuItem deleteHistoryItem;
+    private HistoryPage historyPage;
     private PreviewView previewView;
     private View scanFrame;
     private View scanHint;
@@ -200,6 +214,17 @@ public class MainActivity extends AppCompatActivity {
 
     // ---- State ----
     private boolean twoPane;
+    /** The History page is shown (instead of the scan/create pages). */
+    private boolean historyShown;
+    /** The QR code on screen: its text and level (for the history). */
+    @Nullable
+    private String currentQrPayload;
+    private ErrorCorrectionLevel currentQrLevel = ErrorCorrectionLevel.M;
+    /** What was last put into the history from the create pages, so the same code is not added again and again. */
+    @Nullable
+    private String recordedQrKey;
+    @Nullable
+    private String recordedBarcodeKey;
     private int mode = MODE_SCAN;
     private int family = FAMILY_QR;
     private boolean permissionAsked;
@@ -323,6 +348,9 @@ public class MainActivity extends AppCompatActivity {
             barcodeSpec = Barcodes.specFor(savedInstanceState.getString(KEY_BARCODE_FORMAT));
             barcodeText = savedInstanceState.getString(KEY_BARCODE_TEXT, "");
             pendingSave = savedInstanceState.getInt(KEY_PENDING_SAVE, FAMILY_QR);
+            historyShown = savedInstanceState.getBoolean(KEY_HISTORY_SHOWN, false);
+            recordedQrKey = savedInstanceState.getString(KEY_RECORDED_QR);
+            recordedBarcodeKey = savedInstanceState.getString(KEY_RECORDED_BARCODE);
             Bundle values = savedInstanceState.getBundle(KEY_QR_VALUES);
             if (values != null) {
                 for (String key : values.keySet()) {
@@ -336,6 +364,9 @@ public class MainActivity extends AppCompatActivity {
         lastResult = familyResults[family];
         lastResultFormat = familyResultFormats[family];
 
+        historyPage = new HistoryPage(this, panelHistory, this, savedInstanceState != null
+                ? savedInstanceState.getInt(KEY_HISTORY_KIND, HistoryEntry.SCANNED) : HistoryEntry.SCANNED);
+        setUpToolbar();
         setUpNavigation();
         setUpScanPart();
         setUpCreatePart();
@@ -355,6 +386,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        // Leaving the app (or the screen turning) with a finished code on the create page: keep it in the history.
+        recordVisibleCreatedCode();
+        super.onPause();
+    }
+
+    @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(KEY_MODE, mode);
@@ -367,6 +405,10 @@ public class MainActivity extends AppCompatActivity {
         outState.putString(KEY_BARCODE_FORMAT, barcodeSpec.format.name());
         outState.putString(KEY_BARCODE_TEXT, barcodeText);
         outState.putInt(KEY_PENDING_SAVE, pendingSave);
+        outState.putBoolean(KEY_HISTORY_SHOWN, historyShown);
+        outState.putInt(KEY_HISTORY_KIND, historyPage.getSelectedKind());
+        outState.putString(KEY_RECORDED_QR, recordedQrKey);
+        outState.putString(KEY_RECORDED_BARCODE, recordedBarcodeKey);
         outState.putString(KEY_QR_TYPE, currentType.id);
         Bundle values = new Bundle();
         for (Map.Entry<String, String> entry : formValues.entrySet()) {
@@ -380,6 +422,7 @@ public class MainActivity extends AppCompatActivity {
         mainHandler.removeCallbacksAndMessages(null); // drop pending results and QR redraws
         cameraController.clearImageAnalysisAnalyzer();
         decodeExecutor.shutdown();
+        historyPage.destroy();
         super.onDestroy();
     }
 
@@ -389,6 +432,8 @@ public class MainActivity extends AppCompatActivity {
         panelScan = findViewById(R.id.panel_scan);
         panelCreate = findViewById(R.id.panel_create);
         panelBarcodeCreate = findViewById(R.id.panel_barcode_create);
+        panelHistory = findViewById(R.id.panel_history);
+        createContainer = findViewById(R.id.create_container); // null on phones
         previewView = findViewById(R.id.preview_view);
         scanFrame = findViewById(R.id.scan_frame);
         scanHint = findViewById(R.id.scan_hint);
@@ -452,11 +497,29 @@ public class MainActivity extends AppCompatActivity {
     // Pages: bottom bar (phones) or side rail (wide screens)
     // =====================================================================================
 
+    /** "Delete history" button in the top bar, visible on the History page. */
+    private void setUpToolbar() {
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.inflateMenu(R.menu.menu_main);
+        deleteHistoryItem = toolbar.getMenu().findItem(R.id.action_delete_history);
+        toolbar.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == R.id.action_delete_history) {
+                historyPage.confirmDeleteAll();
+                return true;
+            }
+            return false;
+        });
+    }
+
     private void setUpNavigation() {
         navigation.setSelectedItemId(currentNavigationItem()); // before the listener: no event now
         applyPanelVisibility();
         navigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
+            if (id == R.id.nav_history) {
+                showHistory();
+                return true;
+            }
             int newFamily = (id == R.id.nav_scan_barcode || id == R.id.nav_create_barcode
                     || id == R.id.nav_family_barcode) ? FAMILY_BARCODE : FAMILY_QR;
             int newMode = (id == R.id.nav_create_qr || id == R.id.nav_create_barcode) ? MODE_CREATE : MODE_SCAN;
@@ -466,6 +529,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private int currentNavigationItem() {
+        if (historyShown) {
+            return R.id.nav_history; // the same id in both menus
+        }
         if (twoPane) {
             return family == FAMILY_BARCODE ? R.id.nav_family_barcode : R.id.nav_family_qr;
         }
@@ -475,10 +541,27 @@ public class MainActivity extends AppCompatActivity {
         return mode == MODE_CREATE ? R.id.nav_create_qr : R.id.nav_scan_qr;
     }
 
-    private void showPage(int newFamily, int newMode) {
-        if (newFamily == family && newMode == mode) {
+    private void showHistory() {
+        if (historyShown) {
             return;
         }
+        recordVisibleCreatedCode(); // leaving a create page with a finished code
+        hideKeyboard();
+        View focused = getCurrentFocus();
+        if (focused != null) {
+            focused.clearFocus();
+        }
+        historyShown = true;
+        applyPanelVisibility();
+        updateCameraState();
+    }
+
+    private void showPage(int newFamily, int newMode) {
+        if (!historyShown && newFamily == family && newMode == mode) {
+            return;
+        }
+        recordVisibleCreatedCode(); // leaving a create page with a finished code
+        historyShown = false;
         hideKeyboard();
         View focused = getCurrentFocus();
         if (focused != null) {
@@ -505,14 +588,27 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void applyPanelVisibility() {
-        boolean create = twoPane || mode == MODE_CREATE;
-        panelScan.setVisibility(twoPane || mode == MODE_SCAN ? View.VISIBLE : View.GONE);
+        boolean create = !historyShown && (twoPane || mode == MODE_CREATE);
+        panelScan.setVisibility(isScanPartVisible() ? View.VISIBLE : View.GONE);
+        if (createContainer != null) {
+            createContainer.setVisibility(historyShown ? View.GONE : View.VISIBLE);
+        }
         panelCreate.setVisibility(create && family == FAMILY_QR ? View.VISIBLE : View.GONE);
         panelBarcodeCreate.setVisibility(create && family == FAMILY_BARCODE ? View.VISIBLE : View.GONE);
+        panelHistory.setVisibility(historyShown ? View.VISIBLE : View.GONE);
+        historyPage.setShown(historyShown);
+        if (deleteHistoryItem != null) {
+            deleteHistoryItem.setVisible(historyShown);
+        }
     }
 
     private boolean isScanPartVisible() {
-        return twoPane || mode == MODE_SCAN;
+        return !historyShown && (twoPane || mode == MODE_SCAN);
+    }
+
+    /** The create page of the current family is on screen (with or without a finished code). */
+    private boolean isCreatePartVisible() {
+        return !historyShown && (twoPane || mode == MODE_CREATE);
     }
 
     // =====================================================================================
@@ -673,11 +769,12 @@ public class MainActivity extends AppCompatActivity {
             }
             if (result != null && !scanPaused) {
                 scanPaused = true;
-                String text = result.getText();
+                ScanInfo info = ScanInfo.from(result); // format, QR level and version, content type...
                 String format = Barcodes.displayName(result.getBarcodeFormat());
                 mainHandler.post(() -> {
-                    if (family == frameFamily) { // the user may have switched pages meanwhile
-                        showScanResult(text, format, true);
+                    if (family == frameFamily && !isDestroyed()) { // the user may have switched pages meanwhile
+                        showScanResult(info.text, format, true);
+                        historyPage.record(HistoryEntry.scanned(info, HistoryEntry.SOURCE_CAMERA));
                     } else {
                         scanPaused = lastResult != null;
                     }
@@ -782,7 +879,9 @@ public class MainActivity extends AppCompatActivity {
                     return;
                 }
                 if (result != null && family == pictureFamily) {
-                    showScanResult(result.getText(), Barcodes.displayName(result.getBarcodeFormat()), true);
+                    ScanInfo info = ScanInfo.from(result);
+                    showScanResult(info.text, Barcodes.displayName(result.getBarcodeFormat()), true);
+                    historyPage.record(HistoryEntry.scanned(info, HistoryEntry.SOURCE_PICTURE));
                 } else if (result == null) {
                     toast(!wasLoaded ? R.string.error_image_load
                             : pictureFamily == FAMILY_QR ? R.string.error_no_qr_in_image
@@ -854,12 +953,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void copyResult() {
-        if (lastResult == null) {
-            return;
+        if (lastResult != null) {
+            copyText(lastResult);
         }
+    }
+
+    @Override
+    public void copyText(@NonNull String text) {
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
-            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), lastResult));
+            clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_name), text));
             // Android 13+ shows its own "Copied" confirmation.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                 toast(R.string.toast_copied);
@@ -868,13 +971,22 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openResult() {
-        if (lastResult == null) {
-            return;
+        if (lastResult != null) {
+            openText(lastResult);
         }
-        Intent intent = buildOpenIntent(lastResult);
+    }
+
+    @Override
+    public boolean canOpenText(@NonNull String text) {
+        return buildOpenIntent(text) != null;
+    }
+
+    @Override
+    public void openText(@NonNull String text) {
+        Intent intent = buildOpenIntent(text);
         if (intent == null) {
             // For example a product number from EAN-13: search for it on the web.
-            intent = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, lastResult);
+            intent = new Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, text);
         }
         try {
             startActivity(intent);
@@ -920,11 +1032,13 @@ public class MainActivity extends AppCompatActivity {
         buildForm();
 
         saveQrButton.setOnClickListener(v -> {
+            recordCreatedQr();
             pendingSave = FAMILY_QR;
             saveImageLauncher.launch(getString(R.string.qr_file_name));
         });
         shareQrButton.setOnClickListener(v -> {
             if (currentQr != null) {
+                recordCreatedQr();
                 shareImage(renderQrForExport(currentQr), getString(R.string.qr_file_name));
             }
         });
@@ -1413,6 +1527,7 @@ public class MainActivity extends AppCompatActivity {
         ErrorCorrectionLevel level = effectiveEcLevel();
         QrCapacity.Usage usage = QrCapacity.measure(payload, level);
         try {
+            currentQrLevel = level;
             showQr(encodeQr(payload, level), payload);
             showCapacity(usage, level);
         } catch (WriterException | IllegalArgumentException e) {
@@ -1535,6 +1650,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void showQr(@Nullable BitMatrix matrix, @Nullable String payload) {
         currentQr = matrix;
+        currentQrPayload = matrix != null ? payload : null;
         boolean hasQr = matrix != null;
         qrContentBox.setVisibility(hasQr ? View.VISIBLE : View.GONE);
         qrContent.setText(hasQr ? payload : null);
@@ -1600,7 +1716,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Saves the PNG into the app's cache and shares it through FileProvider (see AndroidManifest.xml). */
-    private void shareImage(@NonNull Bitmap bitmap, @NonNull String fileName) {
+    @Override
+    public void shareImage(@NonNull Bitmap bitmap, @NonNull String fileName) {
         try {
             File folder = new File(getCacheDir(), "shared");
             if (!folder.isDirectory() && !folder.mkdirs()) {
@@ -1670,12 +1787,14 @@ public class MainActivity extends AppCompatActivity {
         });
 
         saveBarcodeButton.setOnClickListener(v -> {
+            recordCreatedBarcode();
             pendingSave = FAMILY_BARCODE;
             saveImageLauncher.launch(getString(R.string.barcode_file_name));
         });
         shareBarcodeButton.setOnClickListener(v -> {
             Bitmap bitmap = renderBarcodeForExport();
             if (bitmap != null) {
+                recordCreatedBarcode();
                 shareImage(bitmap, getString(R.string.barcode_file_name));
             }
         });
@@ -1895,6 +2014,79 @@ public class MainActivity extends AppCompatActivity {
         Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         bitmap.setPixels(pixels, 0, width, 0, 0, width, height);
         return bitmap;
+    }
+
+    // =====================================================================================
+    // History (the page itself is in HistoryPage.java)
+    // =====================================================================================
+
+    /**
+     * Created codes go into the history when they are saved or shared, or when the user leaves the
+     * create page (or the app) with a finished code on it. The same code is not added twice in a row.
+     */
+    private void recordVisibleCreatedCode() {
+        if (historyPage == null || !isCreatePartVisible()) {
+            return;
+        }
+        if (family == FAMILY_QR) {
+            recordCreatedQr();
+        } else {
+            recordCreatedBarcode();
+        }
+    }
+
+    private void recordCreatedQr() {
+        BitMatrix matrix = currentQr;
+        String payload = currentQrPayload;
+        if (matrix == null || payload == null) {
+            return;
+        }
+        String key = currentType.id + "\n" + currentQrLevel.name() + "\n" + payload;
+        if (key.equals(recordedQrKey)) {
+            return;
+        }
+        recordedQrKey = key;
+        int version = (matrix.getWidth() - 2 * QR_MARGIN - 17) / 4;
+        historyPage.record(HistoryEntry.created(payload, BarcodeFormat.QR_CODE.name(), currentType.id,
+                currentQrLevel.name(), version));
+    }
+
+    private void recordCreatedBarcode() {
+        String content = currentBarcodeContent;
+        Barcodes.Spec spec = currentBarcodeSpec;
+        if (currentBarcode == null || content == null || spec == null) {
+            return;
+        }
+        String key = spec.format.name() + "\n" + content;
+        if (key.equals(recordedBarcodeKey)) {
+            return;
+        }
+        recordedBarcodeKey = key;
+        historyPage.record(HistoryEntry.created(content, spec.format.name(), null, null, null));
+    }
+
+    /**
+     * Draws a code from the history again. QR codes use their stored level; barcodes are checked like
+     * on the create page. Returns null for formats ZXing can read but not write (e.g. GS1 DataBar).
+     */
+    @Override
+    @Nullable
+    public Bitmap renderHistoryCode(@NonNull HistoryEntry entry, int targetWidth, boolean atLeast) {
+        try {
+            BarcodeFormat format = BarcodeFormat.valueOf(entry.format);
+            if (format == BarcodeFormat.QR_CODE) {
+                BitMatrix matrix = encodeQr(entry.content, parseLevel(entry.ecLevel));
+                return renderQr(matrix, moduleScale(targetWidth, matrix.getWidth(), atLeast));
+            }
+            Barcodes.Spec spec = Barcodes.specFor(entry.format);
+            if (spec.format != format) {
+                return null; // not one of the formats the app can create
+            }
+            String content = Barcodes.prepare(spec, entry.content);
+            return renderBarcode(Barcodes.encode(spec, content), content, spec, targetWidth, atLeast);
+        } catch (WriterException | Barcodes.InputException | IllegalArgumentException e) {
+            return null;
+        }
     }
 
     // =====================================================================================

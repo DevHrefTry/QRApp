@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Tablets and phones in landscape: the side rail picks QR codes or barcodes;
-     scanning and creating are then shown side by side. -->
+<!-- Tablets and phones in landscape: the side rail picks QR codes, barcodes or the history;
+     for codes, scanning and creating are shown side by side. -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/nav_family_qr"
@@ -10,4 +10,8 @@
         android:id="@+id/nav_family_barcode"
         android:icon="@drawable/ic_barcode_create"
         android:title="@string/nav_family_barcode" />
+    <item
+        android:id="@+id/nav_history"
+        android:icon="@drawable/ic_history"
+        android:title="@string/nav_history" />
 </menu>

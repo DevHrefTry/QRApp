@@ -36,6 +36,17 @@ The available QR code types shown in the app include:
 - Share the generated QR code with other apps.
 - The Text input displays a 1,000-character limit.
 
+### History
+
+QRApp includes a **History** screen for reviewing previously scanned and generated codes.
+
+- View scanned codes and created codes in separate **Scanned** and **Created** tabs.
+- See the saved content and code details for each history entry, including its type and available metadata.
+- See when an item was recorded, including its date and time.
+- Delete an individual entry using its delete control.
+
+The tab labels show the number of items in each list.
+
 ### Scan barcodes
 
 - Scan barcodes using the live camera preview.
@@ -79,6 +90,13 @@ A release APK is available in the repository:
 Only install APK files from sources you trust.
 
 ## How to use
+
+### View code history
+
+1. Open **History** from the bottom navigation.
+2. Select **Scanned** to review scanned codes, or **Created** to review generated codes.
+3. Review an entry's content, code information, and date/time.
+4. Use the delete control beside an entry to remove that item from the history list.
 
 ### Scan a QR code
 

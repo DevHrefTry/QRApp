@@ -384,6 +384,17 @@ public final class QrTypes {
         return ALL.get(0);
     }
 
+    /** The type with this id, or null (used by the history, which also has ids like "product"). */
+    @Nullable
+    public static Type find(@Nullable String id) {
+        for (Type type : ALL) {
+            if (type.id.equals(id)) {
+                return type;
+            }
+        }
+        return null;
+    }
+
     /** Lower case without diacritics, so "platba" finds "QR Platba" and "kontakt" finds "Kontakt". */
     static String normalize(@Nullable CharSequence text) {
         if (text == null) {
